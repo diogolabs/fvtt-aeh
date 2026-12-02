@@ -1,0 +1,1554 @@
+/* ==========================================================================
+   AVENTURAS NA ERA HIBORIANA — TEMA DO LIVRO BASE (PERGAMINHO, CARMESIM & OURO)
+   Inspirado na diagramação de Aventuras na Era Hiboriana (101 Games)
+   ========================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&display=swap");
+
+.aeh,
+.application.aeh,
+.aeh-sheet-container,
+.aeh-oracle-container,
+.aeh-chat-card,
+.aeh-roll-dialog {
+  --aeh-parchment: #f1e6cf;
+  --aeh-parchment-light: #f8f1e2;
+  --aeh-parchment-dark: #dfcea9;
+  --aeh-parchment-edge: #c7ae80;
+  --aeh-crimson: #7b1418;
+  --aeh-crimson-bright: #9e2126;
+  --aeh-crimson-dark: #4f0b0e;
+  --aeh-ink: #171310;
+  --aeh-ink-soft: #3a2e25;
+  --aeh-muted: #5c4b3c;
+  --aeh-gold: #c9962c;
+  --aeh-gold-bright: #e2b44b;
+  --aeh-gold-dark: #7d5714;
+  --aeh-border: #8b2024;
+  --aeh-success: #1b5e20;
+  --aeh-danger: #9b111e;
+  --aeh-font-display: "Cinzel", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --aeh-font-body: "Crimson Pro", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+}
+
+/* JANELA APPLICATION V2 NO ESTILO PÁGINA DO LIVRO */
+.application.aeh {
+  border: 2px solid var(--aeh-ink) !important;
+  box-shadow: 0 8px 28px rgba(20, 8, 5, 0.55) !important;
+  background: var(--aeh-parchment) !important;
+  color: var(--aeh-ink) !important;
+}
+
+.application.aeh .window-header {
+  background: linear-gradient(90deg, #16110e 0%, #5c0e12 50%, #16110e 100%) !important;
+  color: #f8eed9 !important;
+  border-bottom: 2px solid var(--aeh-gold) !important;
+  font-family: var(--aeh-font-display);
+  letter-spacing: 0.05em;
+}
+
+.application.aeh .window-header .window-title {
+  color: #f8eed9 !important;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.9rem;
+}
+
+.application.aeh .window-header button {
+  color: #f4dfc0 !important;
+}
+
+.application.aeh .window-content {
+  padding: 0 !important;
+  background: radial-gradient(ellipse at center, #f6eedc 0%, #efe2c6 68%, #d9c398 100%) !important;
+  color: var(--aeh-ink) !important;
+}
+
+/* CONTAINER PRINCIPAL COM MOLDURA DUPLA DE CRÔNICA */
+.aeh-sheet-container,
+.aeh-oracle-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: 10px;
+  padding: 12px;
+  box-sizing: border-box;
+  font-family: var(--aeh-font-body);
+  font-size: 0.96rem;
+  color: var(--aeh-ink) !important;
+  background: radial-gradient(ellipse at center, rgba(249, 242, 227, 0.92) 0%, rgba(238, 224, 194, 0.95) 72%, rgba(206, 181, 134, 0.92) 100%);
+  border: 3px double var(--aeh-ink);
+}
+
+.aeh-sheet-body,
+.aeh-oracle-content,
+.aeh-item-body {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-right: 4px;
+}
+
+/* BANNER DE TOPO ("CRÔNICA DE PERSONAGEM" / "REGISTRO DOMÍNIO DE TERRAS") */
+.aeh-banner-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: linear-gradient(90deg, transparent 0%, var(--aeh-crimson-dark) 12%, var(--aeh-crimson) 50%, var(--aeh-crimson-dark) 88%, transparent 100%);
+  border-top: 2px solid var(--aeh-gold);
+  border-bottom: 2px solid var(--aeh-gold);
+  padding: 5px 14px;
+  margin-bottom: 8px;
+}
+
+.aeh-banner-title {
+  font-family: var(--aeh-font-display);
+  font-weight: 800;
+  font-size: 1.05rem;
+  letter-spacing: 0.14em;
+  color: #fdf6e7 !important;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.7);
+}
+
+.aeh-banner-ornament {
+  color: var(--aeh-gold-bright);
+  font-size: 0.95rem;
+}
+
+/* CABEÇALHO DA FICHA */
+.aeh-sheet-header {
+  background: rgba(251, 245, 233, 0.75);
+  border: 2px solid var(--aeh-crimson);
+  outline: 1px solid var(--aeh-crimson);
+  outline-offset: -4px;
+  padding: 10px 12px;
+  box-shadow: 0 2px 8px rgba(45, 18, 10, 0.14);
+}
+
+.aeh-header-top {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.aeh-portrait-frame {
+  padding: 3px;
+  border: 2px solid var(--aeh-ink);
+  outline: 1px solid var(--aeh-gold);
+  background: var(--aeh-parchment-light);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+.aeh-profile-img {
+  width: 86px;
+  height: 86px;
+  object-fit: cover;
+  display: block;
+  cursor: pointer;
+}
+
+.aeh-item-img {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border: 2px solid var(--aeh-crimson);
+  background: var(--aeh-parchment-light);
+  padding: 2px;
+  cursor: pointer;
+}
+
+.aeh-header-identity {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.aeh-title-row {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+}
+
+.aeh-header-quick-btns {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+
+/* FAIXA PRETA RASGADA (ESTILO AH_FICHA.PDF) */
+.aeh-ribbon-field {
+  display: flex;
+  flex-direction: column;
+}
+
+.aeh-ribbon-label {
+  display: inline-block;
+  align-self: flex-start;
+  background: var(--aeh-ink);
+  color: #fdf6e7 !important;
+  font-family: var(--aeh-font-display);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 12px 2px 8px;
+  clip-path: polygon(0 0, 100% 0, 92% 100%, 0 100%);
+  margin-bottom: -1px;
+}
+
+.aeh-charname {
+  font-family: var(--aeh-font-display) !important;
+  font-size: 1.15rem !important;
+  font-weight: 700 !important;
+  height: 33px !important;
+}
+
+.aeh-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.aeh-meta-field,
+.aeh-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.aeh-meta-field label,
+.aeh-form-group label {
+  font-family: var(--aeh-font-display);
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--aeh-crimson-dark) !important;
+}
+
+/* INPUTS / SELECTS / TEXTAREAS SOBRE PERGAMINHO */
+.aeh-sheet-container input[type="text"],
+.aeh-sheet-container input[type="number"],
+.aeh-sheet-container select,
+.aeh-sheet-container textarea,
+.aeh-oracle-container input[type="text"],
+.aeh-oracle-container input[type="number"],
+.aeh-oracle-container select,
+.aeh-oracle-container textarea,
+.aeh-roll-dialog input[type="text"],
+.aeh-roll-dialog input[type="number"],
+.aeh-roll-dialog select {
+  background: var(--aeh-parchment-light) !important;
+  color: var(--aeh-ink) !important;
+  border: 1px solid #9c7f57 !important;
+  border-radius: 2px;
+  padding: 4px 7px;
+  font-family: var(--aeh-font-body);
+  font-size: 0.92rem;
+  box-shadow: inset 0 1px 2px rgba(45, 25, 10, 0.12);
+}
+
+.aeh-sheet-container input:focus,
+.aeh-sheet-container select:focus,
+.aeh-sheet-container textarea:focus,
+.aeh-oracle-container input:focus,
+.aeh-oracle-container select:focus {
+  border-color: var(--aeh-crimson) !important;
+  outline: 1px solid var(--aeh-crimson);
+}
+
+.aeh-sheet-container select option,
+.aeh-oracle-container select option,
+.aeh-roll-dialog select option {
+  background: #fbf4e4 !important;
+  color: var(--aeh-ink) !important;
+}
+
+.aeh-inline-input {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+/* ==========================================================================
+   MEDALHÕES DE ATRIBUTOS, RESERVAS, FOME E LOUCURA (ESTILO AH_FICHA & PÁG 21)
+   ========================================================================== */
+.aeh-medallions-bar {
+  display: grid;
+  grid-template-columns: 0.9fr 1.15fr 1.15fr 1.15fr 0.95fr;
+  gap: 10px;
+  align-items: center;
+  margin-top: 10px;
+  padding: 8px 6px 4px;
+  border-top: 1px solid var(--aeh-parchment-edge);
+}
+
+.aeh-attr-cluster {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+.aeh-attr-medallion {
+  width: 100%;
+  background: #fffdf8;
+  border: 2px solid var(--aeh-ink);
+  border-radius: 16px / 22px;
+  box-shadow: inset 0 0 0 2px #d7c097, 0 3px 6px rgba(0, 0, 0, 0.18);
+  padding: 0 8px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.aeh-med-ribbon-top {
+  background: var(--aeh-crimson) !important;
+  color: #fdf6e7 !important;
+  border: 1.5px solid var(--aeh-ink) !important;
+  border-radius: 10px;
+  font-family: var(--aeh-font-display);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 2px 12px;
+  margin-top: -10px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.aeh-med-ribbon-top:hover {
+  background: var(--aeh-crimson-bright) !important;
+  border-color: var(--aeh-gold) !important;
+}
+
+.aeh-med-total {
+  font-family: var(--aeh-font-display);
+  font-size: 1.8rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--aeh-ink);
+  margin: 4px 0 2px;
+}
+
+.aeh-med-edit-row {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.aeh-med-edit-row input {
+  width: 38px !important;
+  height: 22px !important;
+  padding: 1px 3px !important;
+  text-align: center;
+  font-size: 0.8rem !important;
+}
+
+.aeh-med-plus {
+  font-weight: 700;
+  color: var(--aeh-muted);
+  font-size: 0.8rem;
+}
+
+.aeh-reserva-medallion {
+  margin-top: -8px;
+  background: #fffdf8;
+  border: 2px solid var(--aeh-ink);
+  border-radius: 14px;
+  padding: 5px 10px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 104px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+}
+
+.aeh-res-inputs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--aeh-font-display);
+  font-size: 1rem;
+}
+
+.aeh-res-inputs input {
+  width: 44px !important;
+  height: 25px !important;
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.98rem !important;
+  padding: 1px 3px !important;
+}
+
+.aeh-med-ribbon-bot {
+  background: var(--aeh-ink);
+  color: #fdf6e7;
+  font-family: var(--aeh-font-display);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 1px 10px;
+  border-radius: 8px;
+  margin-top: 3px;
+}
+
+/* MEDALHÕES SATÉLITES: FOME & LOUCURA */
+.aeh-satellite-medallion {
+  background: #faf3e5;
+  border: 2px solid var(--aeh-ink);
+  border-radius: 14px;
+  padding: 6px 6px 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  box-shadow: inset 0 0 0 2px #d9c49d, 0 2px 5px rgba(0, 0, 0, 0.16);
+}
+
+.aeh-med-tag {
+  background: var(--aeh-ink);
+  color: #f8eed9;
+  font-family: var(--aeh-font-display);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 1px 10px;
+  border-radius: 8px;
+}
+
+.aeh-med-input-sm {
+  width: 48px !important;
+  height: 28px !important;
+  text-align: center;
+  font-family: var(--aeh-font-display) !important;
+  font-size: 1.1rem !important;
+  font-weight: 800 !important;
+  padding: 2px !important;
+}
+
+.aeh-med-sub {
+  font-size: 0.68rem;
+  color: var(--aeh-muted);
+  font-weight: 600;
+}
+
+.aeh-med-mini-btns {
+  display: flex;
+  gap: 4px;
+}
+
+.aeh-mini-round {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid var(--aeh-ink) !important;
+  background: var(--aeh-parchment-dark) !important;
+  color: var(--aeh-ink) !important;
+  font-weight: 700;
+  font-size: 0.72rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.aeh-mini-round:hover {
+  background: var(--aeh-crimson) !important;
+  color: #ffffff !important;
+}
+
+.alerta-critico {
+  border-color: var(--aeh-crimson) !important;
+  background: #fdecec !important;
+}
+
+.alerta-morte {
+  border-color: #111 !important;
+  background: #3a090c !important;
+  color: #fff !important;
+}
+
+.alerta-morte .aeh-med-sub {
+  color: #f6c2c2 !important;
+}
+
+.aeh-estado-pill {
+  font-size: 0.62rem;
+  font-family: var(--aeh-font-display);
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 1px 6px;
+  border-radius: 3px;
+  margin-top: 2px;
+}
+
+.aeh-estado-pill.critico {
+  background: var(--aeh-crimson);
+  color: #fff;
+}
+
+.aeh-estado-pill.morte {
+  background: #000;
+  color: #ff6b6b;
+  border: 1px solid #ff6b6b;
+}
+
+/* FAIXA DE RECUPERAÇÃO */
+.aeh-recovery-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--aeh-parchment-edge);
+}
+
+.aeh-recovery-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+/* ABAS NO ESTILO DO LIVRO */
+.aeh-tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 2px solid var(--aeh-crimson);
+  padding-bottom: 0;
+  flex-wrap: wrap;
+}
+
+.aeh-tab-btn {
+  background: var(--aeh-parchment-dark) !important;
+  color: var(--aeh-ink) !important;
+  border: 1px solid var(--aeh-crimson) !important;
+  border-bottom: none !important;
+  border-radius: 4px 4px 0 0;
+  padding: 5px 10px;
+  font-family: var(--aeh-font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.aeh-tab-btn:hover {
+  background: #e9d8b7 !important;
+}
+
+.aeh-tab-btn.active {
+  background: var(--aeh-crimson) !important;
+  color: #fdf6e7 !important;
+  border-color: var(--aeh-crimson-dark) !important;
+}
+
+/* PAINÉIS COM MOLDURA DUPLA CARMESIM (ESTILO CAIXAS DE EXEMPLO/PERGAMINHO DO LIVRO) */
+.aeh-panel {
+  background: rgba(251, 245, 232, 0.82);
+  border: 1.5px solid var(--aeh-crimson);
+  outline: 1px solid rgba(123, 20, 24, 0.35);
+  outline-offset: -4px;
+  padding: 10px 12px;
+  box-shadow: 0 1px 5px rgba(35, 14, 8, 0.1);
+}
+
+.aeh-panel-magic {
+  border-color: var(--aeh-ink);
+  background: linear-gradient(180deg, rgba(248, 240, 224, 0.92), rgba(239, 225, 203, 0.9));
+}
+
+.aeh-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding-bottom: 5px;
+  border-bottom: 1.5px solid var(--aeh-crimson);
+}
+
+.aeh-panel h3 {
+  margin: 0;
+  font-family: var(--aeh-font-display);
+  font-size: 0.86rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--aeh-crimson) !important;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.aeh-subhead {
+  margin: 10px 0 6px;
+  font-family: var(--aeh-font-display);
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--aeh-ink);
+  border-bottom: 1px solid var(--aeh-parchment-edge);
+  padding-bottom: 2px;
+}
+
+.aeh-header-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* TABELAS NO ESTILO EXATO DA TABELA 1 (ARMAS) — CABEÇALHO PRETO + LINHAS CARMESIM ZEBRADAS! */
+.aeh-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 2px solid var(--aeh-crimson-dark);
+  font-size: 0.86rem;
+  margin: 0;
+}
+
+.aeh-table thead tr {
+  background: var(--aeh-ink) !important;
+  color: #fdf6e7 !important;
+}
+
+.aeh-table th {
+  font-family: var(--aeh-font-display);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 5px 7px;
+  text-align: left;
+  color: #fdf6e7 !important;
+  border-bottom: 2px solid var(--aeh-gold);
+}
+
+.aeh-table tbody tr:nth-child(odd) {
+  background: #7d1519 !important;
+  color: #fdf6e7 !important;
+}
+
+.aeh-table tbody tr:nth-child(even) {
+  background: #992226 !important;
+  color: #fdf6e7 !important;
+}
+
+.aeh-table td {
+  padding: 5px 7px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  color: #fdf6e7 !important;
+  vertical-align: middle;
+}
+
+.aeh-table td strong {
+  color: #fffaf0 !important;
+}
+
+.aeh-table td .aeh-empty {
+  color: #f8e8c8 !important;
+  background: transparent;
+  border: none;
+}
+
+.aeh-table .aeh-icon-btn {
+  background: rgba(20, 14, 10, 0.45) !important;
+  color: #fdf6e7 !important;
+  border-color: rgba(255, 255, 255, 0.3) !important;
+}
+
+.aeh-table .aeh-icon-btn:hover {
+  background: var(--aeh-gold) !important;
+  color: var(--aeh-ink) !important;
+}
+
+.aeh-table-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.aeh-desc-cell {
+  font-size: 0.8rem;
+  line-height: 1.25;
+  max-width: 240px;
+}
+
+/* LISTAS DE ITENS (PERÍCIAS, QUALIDADES, ARMADILHAS) */
+.aeh-item-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.aeh-item-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  background: var(--aeh-parchment-light);
+  border: 1px solid var(--aeh-parchment-edge);
+  border-left: 3px solid var(--aeh-crimson);
+}
+
+.aeh-item-row .item-main {
+  flex: 1;
+}
+
+.aeh-item-row .item-title-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.aeh-item-row .item-title {
+  font-weight: 700;
+  color: var(--aeh-ink);
+}
+
+.aeh-item-row .item-sub {
+  margin: 2px 0 0;
+  font-size: 0.82rem;
+  color: var(--aeh-ink-soft);
+}
+
+.aeh-item-row .item-controls {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+/* BOTÕES & BADGES HIBORIANOS */
+.aeh-btn {
+  background: var(--aeh-parchment-dark) !important;
+  color: var(--aeh-ink) !important;
+  border: 1px solid var(--aeh-ink) !important;
+  border-radius: 3px;
+  padding: 5px 10px;
+  font-family: var(--aeh-font-display);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  line-height: 1.2;
+}
+
+.aeh-btn:hover {
+  background: #d8c196 !important;
+}
+
+.aeh-btn-primary {
+  background: var(--aeh-crimson) !important;
+  color: #fdf6e7 !important;
+  border-color: var(--aeh-crimson-dark) !important;
+}
+
+.aeh-btn-primary:hover {
+  background: var(--aeh-crimson-bright) !important;
+}
+
+.aeh-btn-dark {
+  background: var(--aeh-ink) !important;
+  color: #fdf6e7 !important;
+  border-color: #000 !important;
+}
+
+.aeh-btn-dark:hover {
+  background: #2f2620 !important;
+}
+
+.aeh-btn-gold {
+  background: linear-gradient(180deg, #dfb147, #b78421) !important;
+  color: #1a1109 !important;
+  border-color: var(--aeh-gold-dark) !important;
+}
+
+.aeh-btn-gold:hover {
+  filter: brightness(1.08);
+}
+
+.aeh-btn-sm {
+  padding: 4px 8px;
+  font-size: 0.7rem;
+}
+
+.aeh-btn-xs {
+  padding: 3px 7px;
+  font-size: 0.66rem;
+}
+
+.aeh-icon-btn {
+  background: var(--aeh-parchment-dark) !important;
+  color: var(--aeh-ink) !important;
+  border: 1px solid #8c704c !important;
+  border-radius: 3px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 0.74rem;
+}
+
+.aeh-icon-btn:hover {
+  background: var(--aeh-crimson) !important;
+  color: #fff !important;
+}
+
+.aeh-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--aeh-ink);
+  color: #fdf6e7;
+  font-family: var(--aeh-font-display);
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 3px;
+  letter-spacing: 0.04em;
+}
+
+.aeh-badge-gold {
+  background: var(--aeh-gold);
+  color: #1a1109;
+  border: 1px solid var(--aeh-gold-dark);
+}
+
+.aeh-badge-perigo {
+  background: var(--aeh-crimson);
+  color: #fff;
+  border: 1px solid #fff;
+}
+
+.aeh-badge-loucura {
+  background: #2b1635;
+  color: #f4d8ff;
+  border: 1px solid #c99ce6;
+}
+
+.aeh-mini-tag {
+  display: inline-block;
+  background: #e4d3b0;
+  color: var(--aeh-ink);
+  border: 1px solid #a88f63;
+  border-radius: 3px;
+  padding: 0 5px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  cursor: default;
+}
+
+button.aeh-mini-tag {
+  cursor: pointer;
+}
+
+.aeh-mini-tag.tag-gold {
+  background: var(--aeh-gold);
+  color: #1b1106;
+  border-color: var(--aeh-gold-dark);
+}
+
+.aeh-mini-tag.warn {
+  background: #4e090c;
+  color: #ffd7d7;
+  border-color: #a82026;
+}
+
+.aeh-table .aeh-mini-tag {
+  background: rgba(20, 14, 10, 0.55);
+  color: #fdf6e7;
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.aeh-table .aeh-mini-tag.tag-gold {
+  background: var(--aeh-gold);
+  color: #191007;
+}
+
+/* GRIDS E UTILITÁRIOS */
+.aeh-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.aeh-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.aeh-col-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.aeh-actions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 6px;
+}
+
+.aeh-combat-quickbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.aeh-diverse-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  font-size: 0.88rem;
+}
+
+.aeh-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.aeh-empty {
+  text-align: center;
+  font-style: italic;
+  color: var(--aeh-muted);
+  padding: 10px 8px;
+  font-size: 0.86rem;
+}
+
+.aeh-muted {
+  color: var(--aeh-muted);
+  font-size: 0.78rem;
+}
+
+.aeh-hint {
+  margin: 0 0 8px;
+  font-size: 0.85rem;
+  color: var(--aeh-ink-soft);
+  font-style: italic;
+}
+
+.aeh-hr {
+  border: none;
+  border-top: 1px solid var(--aeh-parchment-edge);
+  margin: 8px 0;
+}
+
+.aeh-text-danger { color: #b71c1c; }
+.aeh-text-warn { color: #8c4a00; }
+
+/* METAS */
+.aeh-metas-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.aeh-meta-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  background: var(--aeh-parchment-light);
+  border: 1px solid var(--aeh-parchment-edge);
+}
+
+.aeh-meta-item.concluida .meta-name {
+  text-decoration: line-through;
+  opacity: 0.65;
+}
+
+.aeh-meta-item .meta-name {
+  flex: 1;
+}
+
+/* ==========================================================================
+   FICHA DE ADVERSÁRIO (CLONE DO BLOCO DO LIVRO — PÁGS. 226-237)
+   ========================================================================== */
+.aeh-adv-statblock {
+  border: 2px solid var(--aeh-ink);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+}
+
+.aeh-adv-topbar {
+  background: var(--aeh-ink);
+  color: #fdf6e7;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+}
+
+.aeh-adv-img {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 2px solid var(--aeh-gold);
+  background: #2c241e;
+  cursor: pointer;
+}
+
+.aeh-adv-name {
+  flex: 1;
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.3) !important;
+  color: #ffffff !important;
+  font-family: var(--aeh-font-display) !important;
+  font-size: 1.2rem !important;
+  font-weight: 800 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  box-shadow: none !important;
+}
+
+.aeh-adv-badge-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.aeh-adv-loucura-pill {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: #2b1635;
+  border: 1.5px solid #d7b2f5;
+  border-radius: 16px;
+  padding: 2px 8px;
+  color: #f4d8ff;
+}
+
+.aeh-adv-loucura-pill input {
+  width: 34px !important;
+  background: transparent !important;
+  border: none !important;
+  color: #ffffff !important;
+  font-family: var(--aeh-font-display) !important;
+  font-weight: 800 !important;
+  text-align: center;
+  padding: 0 !important;
+  box-shadow: none !important;
+}
+
+.aeh-adv-perigo-seal {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--aeh-crimson);
+  border: 2px solid var(--aeh-gold);
+  border-radius: 50% / 40%;
+  padding: 3px 10px;
+  color: #ffffff;
+}
+
+.aeh-adv-perigo-seal input {
+  width: 36px !important;
+  background: transparent !important;
+  border: none !important;
+  color: #ffffff !important;
+  font-family: var(--aeh-font-display) !important;
+  font-size: 1.05rem !important;
+  font-weight: 800 !important;
+  text-align: center;
+  padding: 0 !important;
+  box-shadow: none !important;
+}
+
+.aeh-adv-stats-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: var(--aeh-crimson-bright);
+  border-top: 1px solid rgba(255, 255, 255, 0.25);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.35);
+}
+
+.aeh-adv-stat {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 5px 6px;
+  color: #ffffff;
+  font-family: var(--aeh-font-display);
+  font-weight: 700;
+  font-size: 0.85rem;
+  border-right: 1px solid rgba(0, 0, 0, 0.25);
+}
+
+.aeh-adv-stat:last-child { border-right: none; }
+.aeh-adv-stat.zerado { background: #360709; }
+
+.aeh-adv-stat input {
+  width: 44px !important;
+  height: 24px !important;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.92) !important;
+  color: var(--aeh-ink) !important;
+  font-weight: 700;
+  padding: 1px 3px !important;
+}
+
+.aeh-adv-crimson-body {
+  background: var(--aeh-crimson);
+  color: #fdf6e7;
+  padding: 8px 10px;
+}
+
+.aeh-adv-quick-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.aeh-adv-inline-field {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.aeh-adv-inline-field label {
+  font-family: var(--aeh-font-display);
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  color: #f4dfc0 !important;
+}
+
+/* ==========================================================================
+   REGISTRO DOMÍNIO DE TERRAS (FIEL AO AH_FichaTerrasPB.pdf)
+   ========================================================================== */
+.aeh-dom-summary-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  background: var(--aeh-parchment-dark);
+  border: 1px solid var(--aeh-parchment-edge);
+  padding: 5px 8px;
+  font-size: 0.82rem;
+  margin-top: 8px;
+}
+
+.aeh-melhorias-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 360px;
+  overflow-y: auto;
+  padding-right: 3px;
+}
+
+.aeh-melhoria-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 5px 7px;
+  background: var(--aeh-parchment-light);
+  border: 1px solid var(--aeh-parchment-edge);
+  cursor: pointer;
+}
+
+.aeh-melhoria-item.ativa {
+  border-color: var(--aeh-crimson);
+  border-left: 3px solid var(--aeh-crimson);
+  background: #fbf0dc;
+}
+
+.aeh-melhoria-item .melhoria-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.aeh-melhoria-item .melhoria-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.85rem;
+}
+
+.aeh-melhoria-item small {
+  font-size: 0.74rem;
+  color: var(--aeh-muted);
+  line-height: 1.2;
+}
+
+.aeh-dominio-poder-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 10px 14px;
+  background: linear-gradient(180deg, rgba(23, 19, 16, 0.92), rgba(79, 11, 14, 0.95));
+  border: 2px solid var(--aeh-gold);
+  margin-top: 4px;
+}
+
+.aeh-poder-ribbon {
+  font-family: var(--aeh-font-display);
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: #fdf6e7;
+  text-shadow: 0 2px 3px #000;
+}
+
+.aeh-poder-medallion {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffdf8 0%, #f1e0bb 100%);
+  border: 3px solid var(--aeh-gold);
+  box-shadow: 0 0 0 3px var(--aeh-ink), 0 4px 10px rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--aeh-font-display);
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--aeh-crimson-dark);
+}
+
+/* ORÁCULO & COMBATE EM MASSA */
+.aeh-oracle-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--aeh-ink);
+  color: #fdf6e7;
+  padding: 6px 10px;
+  border-bottom: 2px solid var(--aeh-gold);
+  font-family: var(--aeh-font-display);
+  font-size: 0.78rem;
+}
+
+.aeh-oracle-top select { flex: 1; }
+
+.aeh-army-col {
+  background: var(--aeh-parchment-light);
+  border: 1.5px solid var(--aeh-crimson);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.aeh-army-col h4 {
+  margin: 0 0 4px;
+  font-family: var(--aeh-font-display);
+  font-size: 0.84rem;
+  text-transform: uppercase;
+  background: var(--aeh-crimson);
+  color: #fdf6e7;
+  padding: 3px 8px;
+  text-align: center;
+}
+
+.aeh-units-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 220px;
+  overflow-y: auto;
+  padding-right: 3px;
+}
+
+.aeh-unit-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.82rem;
+  padding: 2px 4px;
+  border-bottom: 1px dotted var(--aeh-parchment-edge);
+}
+
+.aeh-unit-row input {
+  width: 52px !important;
+  text-align: center;
+  height: 24px !important;
+}
+
+.aeh-unit-sub {
+  min-width: 38px;
+  text-align: right;
+  font-weight: 700;
+  color: var(--aeh-crimson);
+}
+
+/* ==========================================================================
+   CARDS DE CHAT NO ESTILO DO LIVRO BASE
+   ========================================================================== */
+.aeh-chat-card {
+  background: radial-gradient(ellipse at center, #f9f2e2 0%, #ede0c4 100%);
+  color: var(--aeh-ink);
+  border: 2px solid var(--aeh-crimson);
+  outline: 1px solid var(--aeh-ink);
+  outline-offset: -4px;
+  padding: 8px 10px;
+  font-family: var(--aeh-font-body);
+}
+
+.aeh-card-header {
+  background: var(--aeh-ink);
+  color: #fdf6e7;
+  padding: 4px 8px;
+  margin: -4px -6px 6px;
+  border-bottom: 2px solid var(--aeh-gold);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.aeh-card-header h3 {
+  margin: 0;
+  font-family: var(--aeh-font-display);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #fdf6e7 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.aeh-header-badges {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.aeh-adv-chat-stats {
+  display: flex;
+  justify-content: space-around;
+  background: var(--aeh-crimson);
+  color: #ffffff;
+  font-family: var(--aeh-font-display);
+  font-size: 0.72rem;
+  padding: 3px 6px;
+  margin: -6px -6px 6px;
+}
+
+.aeh-card-breakdown {
+  font-size: 0.82rem;
+  color: var(--aeh-ink-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 5px;
+}
+
+.aeh-breakdown-row {
+  display: flex;
+  justify-content: space-between;
+}
+
+.aeh-dice-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 5px 0;
+}
+
+.aeh-die {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  font-family: var(--aeh-font-display);
+  font-weight: 800;
+  background: var(--aeh-parchment-light);
+  color: var(--aeh-ink);
+  border: 1.5px solid var(--aeh-ink);
+}
+
+.aeh-die.active {
+  background: var(--aeh-crimson);
+  color: #fdf6e7;
+  border-color: var(--aeh-gold);
+}
+
+.aeh-die.discarded {
+  opacity: 0.4;
+  text-decoration: line-through;
+}
+
+.aeh-roll-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px 8px;
+  border-radius: 3px;
+  margin: 5px 0;
+  font-family: var(--aeh-font-display);
+}
+
+.aeh-roll-total.sucesso {
+  background: #e6f2e2;
+  border: 1.5px solid #2e6b27;
+  color: #164012;
+}
+
+.aeh-roll-total.falha {
+  background: #f8dfdf;
+  border: 1.5px solid var(--aeh-crimson);
+  color: var(--aeh-crimson-dark);
+}
+
+.aeh-total-number .value {
+  font-size: 1.2rem;
+  font-weight: 800;
+  margin: 0 4px;
+}
+
+.aeh-status-banner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: 0.78rem;
+}
+
+.aeh-card-effect {
+  background: rgba(255, 250, 240, 0.85);
+  border: 1px solid var(--aeh-parchment-edge);
+  border-left: 3px solid var(--aeh-crimson);
+  color: var(--aeh-ink);
+  padding: 6px 8px;
+  font-size: 0.86rem;
+  margin-top: 4px;
+}
+
+.aeh-card-notes {
+  margin-top: 4px;
+  font-size: 0.76rem;
+  color: var(--aeh-muted);
+  display: flex;
+  flex-direction: column;
+}
+
+.aeh-card-actions {
+  margin-top: 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.aeh-chat-btn {
+  width: 100%;
+  background: var(--aeh-parchment-dark) !important;
+  color: var(--aeh-ink) !important;
+  border: 1px solid var(--aeh-crimson) !important;
+  border-radius: 3px;
+  padding: 4px 8px;
+  font-family: var(--aeh-font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.aeh-chat-btn:hover {
+  background: var(--aeh-crimson) !important;
+  color: #fdf6e7 !important;
+}
+
+.aeh-chat-btn-danger {
+  background: var(--aeh-crimson) !important;
+  color: #fdf6e7 !important;
+}
+
+.aeh-chat-btn-danger:hover {
+  background: var(--aeh-ink) !important;
+}
+
+.aeh-chat-toolbar {
+  display: flex;
+  gap: 4px;
+  padding: 4px 6px;
+  flex-wrap: wrap;
+}
+
+/* DIÁLOGO DE ROLAGEM (DIALOG V2) */
+.aeh-roll-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--aeh-ink);
+}
+
+.aeh-dialog-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.aeh-dialog-row label {
+  font-family: var(--aeh-font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--aeh-crimson-dark);
+}
+
+.aeh-dialog-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.aeh-dialog-notes {
+  background: var(--aeh-parchment-light);
+  border: 1.5px solid var(--aeh-crimson);
+  padding: 6px 8px;
+  font-size: 0.82rem;
+}
+
+.aeh-dialog-magic {
+  background: #231429;
+  color: #f5e6ff;
+  border-color: var(--aeh-gold);
+}
+
+.aeh-dialog-notes ul {
+  margin: 4px 0 0 16px;
+  padding: 0;
+}

@@ -1,0 +1,151 @@
+<div class="aeh-sheet-container aeh-dominio-sheet">
+  <!-- BANNER FIEL AO REGISTRO DOMÍNIO DE TERRAS (AH_FichaTerrasPB.pdf) -->
+  <header class="aeh-sheet-header">
+    <div class="aeh-banner-bar">
+      <span class="aeh-banner-ornament"><i class="fas fa-chess-rook"></i></span>
+      <span class="aeh-banner-title">REGISTRO DOMÍNIO DE TERRAS</span>
+      <span class="aeh-banner-ornament"><i class="fas fa-chess-rook"></i></span>
+    </div>
+
+    <div class="aeh-header-top">
+      <div class="aeh-portrait-frame">
+        <img class="aeh-profile-img" src="{{actor.img}}" alt="{{actor.name}}" data-action="editImage" data-edit="img" title="Brasão / Ilustração do Domínio" />
+      </div>
+
+      <div class="aeh-header-identity">
+        <div class="aeh-title-row">
+          <div class="aeh-ribbon-field" style="flex:1.5;">
+            <label class="aeh-ribbon-label">Nome do Domínio / Ducado</label>
+            <input type="text" class="aeh-charname" name="name" value="{{actor.name}}" placeholder="Ex: Forte Tuscelan, Condado de Poitain..." />
+          </div>
+          <div class="aeh-header-quick-btns">
+            <button type="button" class="aeh-btn aeh-btn-dark" data-action="publicarDominio"><i class="fas fa-comment"></i> Chat</button>
+            <button type="button" class="aeh-btn aeh-btn-primary" data-action="enviarParaCombateMassa"><i class="fas fa-chess-rook"></i> Combate em Massa</button>
+          </div>
+        </div>
+
+        <div class="aeh-grid-2" style="margin-top:4px;">
+          <div class="aeh-ribbon-field">
+            <label class="aeh-ribbon-label">Senhor</label>
+            <input type="text" name="system.senhor" value="{{system.senhor}}" placeholder="Nome do Senhor de Terras..." />
+          </div>
+          <div class="aeh-ribbon-field">
+            <label class="aeh-ribbon-label">Localização</label>
+            <input type="text" name="system.localizacao" value="{{system.localizacao}}" list="aeh-dom-nacoes" placeholder="Nação / Região..." />
+            <datalist id="aeh-dom-nacoes">
+              {{#each nacoes}}<option value="{{this.nome}}"></option>{{/each}}
+            </datalist>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="aeh-sheet-body">
+    <div class="aeh-grid-2">
+      <!-- COLUNA ESQUERDA: FORTIFICAÇÃO & GUARNIÇÕES -->
+      <div class="aeh-col-stack">
+        <div class="aeh-panel">
+          <div class="aeh-panel-header">
+            <h3><i class="fas fa-fort-awesome"></i> Fortificação</h3>
+            <span class="aeh-badge aeh-badge-gold">Poder Fort.: {{system.poderFortificacao}}</span>
+          </div>
+
+          <div class="aeh-form-group">
+            <label>Tipo de Fortificação (Tabela 6-A &amp; 9)</label>
+            <select name="system.fortificacao">
+              {{#each fortificacoes}}
+                <option value="{{this.key}}" {{#if (eq ../system.fortificacao this.key)}}selected{{/if}}>
+                  {{this.nome}} (Poder {{this.poder}} | Guarn. Mín. {{this.guarnicao}} | Cap. {{this.capacidade}})
+                </option>
+              {{/each}}
+            </select>
+          </div>
+
+          <label class="aeh-checkbox" style="margin-top:6px;">
+            <input type="checkbox" name="system.palicada" {{#if system.palicada}}checked{{/if}} />
+            <span><strong>Paliçada (+50% Poder da Fortificação)</strong> — Custo: 20% da Fortificação</span>
+          </label>
+
+          <div class="aeh-grid-3" style="margin-top:8px;">
+            <div class="aeh-form-group">
+              <label>Plebeus</label>
+              <input type="number" name="system.plebeus" value="{{system.plebeus}}" min="0" />
+            </div>
+            <div class="aeh-form-group">
+              <label>Dormitórios (+5 cap.)</label>
+              <input type="number" name="system.melhorias.dormitorio" value="{{system.melhorias.dormitorio}}" min="0" />
+            </div>
+            <div class="aeh-form-group">
+              <label>Poder Personagens</label>
+              <input type="number" name="system.poderPersonagens" value="{{system.poderPersonagens}}" min="0" />
+            </div>
+          </div>
+
+          <div class="aeh-dom-summary-bar">
+            <span><strong>Capacidade:</strong> {{system.capacidadeTotal}} pessoas</span>
+            <span><strong>Guarnição Mín.:</strong> {{system.totalDefensores}}/{{system.guarnicaoMinima}} {{#if system.atendeGuarnicao}}(OK){{else}}(Insuficiente!){{/if}}</span>
+          </div>
+          <div class="aeh-dom-summary-bar" style="margin-top:4px;">
+            <span><strong>Produção:</strong> {{system.resumoProducao}}</span>
+          </div>
+        </div>
+
+        <div class="aeh-panel">
+          <div class="aeh-panel-header">
+            <h3><i class="fas fa-users"></i> Guarnições &amp; Armas de Cerco</h3>
+            <span class="aeh-badge">Poder Tropas: {{system.poderGuarnicoes}}</span>
+          </div>
+          <small class="aeh-muted">Unidades usadas para atender a Guarnição Mínima são descontadas automaticamente do Poder das Tropas (regra pág. 89).</small>
+
+          <div class="aeh-units-list" style="margin-top:6px; max-height: 290px;">
+            {{#each unidadesLista}}
+              <div class="aeh-unit-row">
+                <span><strong>{{this.nome}}</strong> <small>(Poder {{this.poder}})</small></span>
+                <div class="aeh-inline-input">
+                  <input type="number" name="system.guarnicoes.{{this.key}}" value="{{this.qtd}}" min="0" style="width:58px; text-align:center;" />
+                  <small class="aeh-unit-sub">= {{this.subtotal}}</small>
+                </div>
+              </div>
+            {{/each}}
+          </div>
+        </div>
+      </div>
+
+      <!-- COLUNA DIREITA: QUALIDADES / MELHORIAS (TABELA 6-B) -->
+      <div class="aeh-col-stack">
+        <div class="aeh-panel">
+          <div class="aeh-panel-header">
+            <h3><i class="fas fa-hammer"></i> Qualidades &amp; Melhorias (Tabela 6-B)</h3>
+          </div>
+          <div class="aeh-melhorias-list">
+            {{#each melhoriasLista}}
+              <label class="aeh-melhoria-item {{#if this.ativa}}ativa{{/if}}">
+                <input type="checkbox" name="system.melhorias.{{this.key}}" {{#if this.ativa}}checked{{/if}} />
+                <div class="melhoria-info">
+                  <div class="melhoria-top">
+                    <strong>{{this.nome}}</strong>
+                    <span class="aeh-mini-tag">{{this.custo}}</span>
+                  </div>
+                  <small>{{this.efeito}}</small>
+                </div>
+              </label>
+            {{/each}}
+          </div>
+        </div>
+
+        <div class="aeh-panel">
+          <h3><i class="fas fa-scroll"></i> Notas &amp; Qualidades Extras do Território</h3>
+          <textarea name="system.notas" rows="4" placeholder="Recursos naturais na região (veios de ferro, pesca, florestas), vassalos, eventos territoriais...">{{system.notas}}</textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- RODAPÉ COM MEDALHÃO PODER TOTAL (FIEL AO AH_FichaTerrasPB.pdf) -->
+    <footer class="aeh-dominio-poder-footer">
+      <span class="aeh-poder-ribbon">PODER</span>
+      <div class="aeh-poder-medallion">{{system.poderTotal}}</div>
+      <span class="aeh-poder-ribbon">TOTAL</span>
+    </footer>
+  </section>
+</div>

@@ -1,0 +1,41 @@
+{
+  "AEH": {
+    "SystemTitle": "Aventuras na Era Hiboriana",
+    "SheetPersonagem": "Crônica de Personagem (Era Hiboriana)",
+    "SheetAdversario": "Ficha de Adversário (Era Hiboriana)",
+    "SheetDominio": "Registro de Domínio de Terras (Era Hiboriana)",
+    "SheetItem": "Ficha de Item (Era Hiboriana)",
+    "Atributos": {
+      "corpo": "Corpo",
+      "espirito": "Espírito",
+      "mente": "Mente"
+    },
+    "Reservas": {
+      "saude": "Saúde",
+      "postura": "Postura",
+      "vontade": "Vontade",
+      "fome": "Fome",
+      "loucura": "Loucura"
+    },
+    "Oraculo": "Oráculo & Ferramentas Hiborianas",
+    "CombateMassa": "Tropas e Combate em Massa"
+  },
+  "TYPES": {
+    "Actor": {
+      "personagem": "Personagem",
+      "adversario": "Adversário",
+      "dominio": "Domínio de Terras"
+    },
+    "Item": {
+      "pericia": "Perícia",
+      "qualidade": "Qualidade",
+      "feitico": "Feitiço",
+      "arma": "Arma",
+      "armadura": "Armadura / Escudo",
+      "equipamento": "Equipamento / Pertence",
+      "artefato": "Artefato / Alquimia",
+      "armadilha": "Armadilha",
+      "meta": "Meta / Campanha"
+    }
+  }
+}

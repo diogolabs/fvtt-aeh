@@ -1,0 +1,110 @@
+<div class="aeh-sheet-container aeh-adversario-sheet">
+  <!-- BLOCO DE ADVERSÁRIO NO ESTILO EXATO DO LIVRO (PÁGS. 226-237) -->
+  <div class="aeh-adv-statblock">
+    <!-- BARRA PRETA SUPERIOR: CAVEIRA + NOME + LOUCURA + PERIGO -->
+    <header class="aeh-adv-topbar">
+      <img class="aeh-adv-img" src="{{actor.img}}" alt="{{actor.name}}" data-action="editImage" data-edit="img" title="Alterar imagem" />
+      <input type="text" class="aeh-adv-name" name="name" value="{{actor.name}}" placeholder="NOME DO ADVERSÁRIO" />
+
+      <div class="aeh-adv-badge-group">
+        <div class="aeh-adv-loucura-pill" title="Marcadores de Loucura ao encontrar esta criatura (0 se não causa Loucura)">
+          <i class="fas fa-eye"></i>
+          <input type="number" name="system.loucura" value="{{system.loucura}}" min="0" max="5" />
+        </div>
+        <div class="aeh-adv-perigo-seal" title="Perigo do Adversário (Máx. 15)">
+          <i class="fas fa-skull"></i>
+          <input type="number" name="system.perigo" value="{{system.perigo}}" min="0" max="15" />
+        </div>
+      </div>
+    </header>
+
+    <!-- FAIXA CARMESIM DE RESERVAS: SAÚDE | POSTURA | VONTADE -->
+    <div class="aeh-adv-stats-bar">
+      <div class="aeh-adv-stat {{#if system.derrotadoSaude}}zerado{{/if}}">
+        <span class="lbl">SAÚDE:</span>
+        <input type="number" name="system.saude.value" value="{{system.saude.value}}" min="0" />
+        <span>/</span>
+        <input type="number" name="system.saude.max" value="{{system.saude.max}}" min="0" />
+      </div>
+      <div class="aeh-adv-stat {{#if system.derrotadoPostura}}zerado{{/if}}">
+        <span class="lbl">POSTURA:</span>
+        <input type="number" name="system.postura.value" value="{{system.postura.value}}" min="0" />
+        <span>/</span>
+        <input type="number" name="system.postura.max" value="{{system.postura.max}}" min="0" />
+      </div>
+      <div class="aeh-adv-stat {{#if system.derrotadoVontade}}zerado{{/if}}">
+        <span class="lbl">VONTADE:</span>
+        <input type="number" name="system.vontade.value" value="{{system.vontade.value}}" min="0" />
+        <span>/</span>
+        <input type="number" name="system.vontade.max" value="{{system.vontade.max}}" min="0" />
+      </div>
+    </div>
+
+    <!-- CORPO VINHO COM AÇÃO DE REAÇÃO -->
+    <div class="aeh-adv-crimson-body">
+      <div class="aeh-adv-quick-row">
+        <div class="aeh-adv-inline-field">
+          <label>Categoria</label>
+          <select name="system.categoria">
+            <option value="animal" {{#if (eq system.categoria 'animal')}}selected{{/if}}>Animal</option>
+            <option value="monstruoso" {{#if (eq system.categoria 'monstruoso')}}selected{{/if}}>Animal Monstruoso</option>
+            <option value="trevas" {{#if (eq system.categoria 'trevas')}}selected{{/if}}>Criatura das Trevas</option>
+            <option value="humano" {{#if (eq system.categoria 'humano')}}selected{{/if}}>Humano</option>
+            <option value="sobrenatural" {{#if (eq system.categoria 'sobrenatural')}}selected{{/if}}>Poder Sobrenatural</option>
+          </select>
+        </div>
+        <div class="aeh-adv-inline-field" style="max-width:95px;">
+          <label>Armadura</label>
+          <input type="number" name="system.armadura" value="{{system.armadura}}" min="0" />
+        </div>
+        <div class="aeh-adv-inline-field" style="max-width:105px;">
+          <label>Dano Reação</label>
+          <input type="number" name="system.danoReacao" value="{{system.danoReacao}}" min="0" />
+        </div>
+        <button type="button" class="aeh-btn aeh-btn-gold" data-action="dispararReacao">
+          <i class="fas fa-bolt"></i> Disparar Reação
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CAMPOS DETALHADOS NO PERGAMINHO -->
+  <section class="aeh-sheet-body">
+    <div class="aeh-panel">
+      <div class="aeh-grid-2">
+        <div class="aeh-form-group">
+          <label>Perícia de Defesa Padrão</label>
+          <select name="system.periciaDefesa">
+            <option value="Combate Corporal" {{#if (eq system.periciaDefesa 'Combate Corporal')}}selected{{/if}}>Combate Corporal</option>
+            <option value="Combate à Distância" {{#if (eq system.periciaDefesa 'Combate à Distância')}}selected{{/if}}>Combate à Distância</option>
+            <option value="Sobrevivência" {{#if (eq system.periciaDefesa 'Sobrevivência')}}selected{{/if}}>Sobrevivência</option>
+          </select>
+        </div>
+        <div class="aeh-form-group">
+          <label>Fraquezas (Prata, Fogo, Luz do Sol...)</label>
+          <input type="text" name="system.fraqueza" value="{{system.fraqueza}}" placeholder="Ex: Prata (+2 de dano extra)" />
+        </div>
+      </div>
+
+      <div class="aeh-form-group" style="margin-top:8px;">
+        <label>Habilidades Passivas / Especiais</label>
+        <textarea name="system.habilidades" rows="2" placeholder="Imortal, Incorpóreo, Silencioso, Capangas...">{{system.habilidades}}</textarea>
+      </div>
+
+      <div class="aeh-form-group" style="margin-top:8px;">
+        <label>Ataque (Reação Padrão)</label>
+        <textarea name="system.ataqueReacao" rows="2">{{system.ataqueReacao}}</textarea>
+      </div>
+
+      <div class="aeh-form-group" style="margin-top:8px;">
+        <label>Tabela Aleatória de Reações 1D10 (Opcional — 1 linha por faixa: <code>min-max|Descrição|Dano|Perícia</code>)</label>
+        <textarea name="system.reacoesTabela" rows="3" placeholder="1-6|Picada venenosa causa 6 de dano.|6|Combate Corporal&#10;7-10|Teia prende o alvo.|0|Corpo">{{system.reacoesTabela}}</textarea>
+      </div>
+
+      <div class="aeh-form-group" style="margin-top:8px;">
+        <label>Descrição / Lore</label>
+        <textarea name="system.descricao" rows="3">{{system.descricao}}</textarea>
+      </div>
+    </div>
+  </section>
+</div>

@@ -1,0 +1,769 @@
+<div class="aeh-sheet-container aeh-personagem-sheet">
+  <!-- BANNER SUPERIOR NO ESTILO CRÔNICA DE PERSONAGEM -->
+  <header class="aeh-sheet-header">
+    <div class="aeh-banner-bar">
+      <span class="aeh-banner-ornament"><i class="fas fa-khanda"></i></span>
+      <span class="aeh-banner-title">CRÔNICA DE PERSONAGEM</span>
+      <span class="aeh-banner-ornament"><i class="fas fa-khanda"></i></span>
+    </div>
+
+    <div class="aeh-header-top">
+      <div class="aeh-portrait-frame">
+        <img class="aeh-profile-img" src="{{actor.img}}" alt="{{actor.name}}" data-action="editImage" data-edit="img" title="Alterar retrato" />
+      </div>
+
+      <div class="aeh-header-identity">
+        <div class="aeh-title-row">
+          <div class="aeh-ribbon-field" style="flex: 2;">
+            <label class="aeh-ribbon-label">Personagem</label>
+            <input type="text" class="aeh-charname" name="name" value="{{actor.name}}" placeholder="Nome do Aventureiro" />
+          </div>
+          <div class="aeh-ribbon-field" style="flex: 1.2;">
+            <label class="aeh-ribbon-label">Jogador</label>
+            <input type="text" name="system.jogador" value="{{system.jogador}}" placeholder="Jogador..." />
+          </div>
+          <div class="aeh-header-quick-btns">
+            <button type="button" class="aeh-btn aeh-btn-dark" data-action="abrirOraculo" data-tab="cenario" title="Abrir Oráculo e Ferramentas Hiborianas">
+              <i class="fas fa-eye"></i> Oráculo
+            </button>
+            <button type="button" class="aeh-btn aeh-btn-primary" data-action="rollLivre" title="Fazer um teste 1D10 livre">
+              <i class="fas fa-dice-d10"></i> Testar
+            </button>
+          </div>
+        </div>
+
+        <div class="aeh-meta-grid">
+          <div class="aeh-meta-field">
+            <label>Nação / Origem</label>
+            <input type="text" name="system.origemNacao" value="{{system.origemNacao}}" list="aeh-nacoes-list" placeholder="Ex: Ciméria, Aquilônia..." />
+          </div>
+          <div class="aeh-meta-field">
+            <label>Localização Atual</label>
+            <div class="aeh-inline-input">
+              <input type="text" name="system.localizacaoAtual" value="{{system.localizacaoAtual}}" list="aeh-nacoes-list" placeholder="Cidade / Nação..." />
+              <button type="button" class="aeh-icon-btn" data-action="abrirOraculo" data-tab="aventuras" title="Viajar / Eventos">
+                <i class="fas fa-compass"></i>
+              </button>
+            </div>
+          </div>
+          <div class="aeh-meta-field">
+            <label>Moedas</label>
+            <div class="aeh-inline-input">
+              <input type="number" name="system.moedas" value="{{system.moedas}}" />
+              <button type="button" class="aeh-icon-btn" data-action="calcularMoedasIniciais" title="Calcular Moedas Iniciais (Mente x 100 = {{system.moedasIniciaisSugeridas}})">
+                <i class="fas fa-coins"></i>
+              </button>
+            </div>
+          </div>
+          <div class="aeh-meta-field">
+            <label>Alimentos (Dias)</label>
+            <div class="aeh-inline-input">
+              <input type="number" name="system.alimentos" value="{{system.alimentos}}" min="0" />
+              <button type="button" class="aeh-icon-btn" data-action="consumirAlimento" title="Consumir 1 Alimento (-1 Fome)">
+                <i class="fas fa-drumstick-bite"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <datalist id="aeh-nacoes-list">
+          {{#each nacoes}}
+            <option value="{{this.nome}}">{{this.regiao}} — {{this.descricao}}</option>
+          {{/each}}
+        </datalist>
+      </div>
+    </div>
+
+    <!-- MEDALHÕES HIBORIANOS (FIEL À FICHA OFICIAL: FOME - CORPO/SAÚDE | ESPÍRITO/POSTURA | MENTE/VONTADE - LOUCURA) -->
+    <div class="aeh-medallions-bar">
+      <!-- FOME (satélite esquerda) -->
+      <div class="aeh-satellite-medallion {{#if system.mortoFome}}alerta-morte{{else if system.fomeCritica}}alerta-critico{{/if}}">
+        <span class="aeh-med-tag">FOME</span>
+        <input type="number" class="aeh-med-input-sm" name="system.fome.value" value="{{system.fome.value}}" min="0" />
+        <small class="aeh-med-sub">Crít {{system.fome.critico}} | Máx {{system.fome.max}}</small>
+        <div class="aeh-med-mini-btns">
+          <button type="button" class="aeh-mini-round" data-action="alterarFome" data-delta="-1" title="Remover 1 Fome">-</button>
+          <button type="button" class="aeh-mini-round" data-action="alterarFome" data-delta="1" title="Adicionar 1 Fome">+</button>
+        </div>
+        {{#if system.mortoFome}}
+          <span class="aeh-estado-pill morte">Morto</span>
+        {{else if system.fomeCritica}}
+          <span class="aeh-estado-pill critico">Desvantagem</span>
+        {{/if}}
+      </div>
+
+      <!-- CORPO + SAÚDE -->
+      <div class="aeh-attr-cluster">
+        <div class="aeh-attr-medallion">
+          <button type="button" class="aeh-med-ribbon-top" data-action="rollAtributo" data-atributo="corpo" title="Rolar teste de Corpo">
+            CORPO <i class="fas fa-dice-d10"></i>
+          </button>
+          <div class="aeh-med-total">{{system.atributos.corpo.total}}</div>
+          <div class="aeh-med-edit-row">
+            <input type="number" name="system.atributos.corpo.value" value="{{system.atributos.corpo.value}}" min="0" title="Valor Base de Corpo" />
+            <span class="aeh-med-plus">+</span>
+            <input type="number" name="system.atributos.corpo.bonus" value="{{system.atributos.corpo.bonus}}" title="Bônus Extra de Corpo" />
+          </div>
+        </div>
+        <div class="aeh-reserva-medallion {{#if system.inconsciente}}alerta-critico{{/if}}">
+          <div class="aeh-res-inputs">
+            <input type="number" name="system.saude.value" value="{{system.saude.value}}" min="0" />
+            <span>/</span>
+            <strong>{{system.saude.max}}</strong>
+          </div>
+          <span class="aeh-med-ribbon-bot">SAÚDE</span>
+          {{#if system.inconsciente}}<span class="aeh-estado-pill critico">Inconsciente</span>{{/if}}
+        </div>
+      </div>
+
+      <!-- ESPÍRITO + POSTURA -->
+      <div class="aeh-attr-cluster">
+        <div class="aeh-attr-medallion">
+          <button type="button" class="aeh-med-ribbon-top" data-action="rollAtributo" data-atributo="espirito" title="Rolar teste de Espírito">
+            ESPÍRITO <i class="fas fa-dice-d10"></i>
+          </button>
+          <div class="aeh-med-total">{{system.atributos.espirito.total}}</div>
+          <div class="aeh-med-edit-row">
+            <input type="number" name="system.atributos.espirito.value" value="{{system.atributos.espirito.value}}" min="0" title="Valor Base de Espírito" />
+            <span class="aeh-med-plus">+</span>
+            <input type="number" name="system.atributos.espirito.bonus" value="{{system.atributos.espirito.bonus}}" title="Bônus Extra de Espírito" />
+          </div>
+        </div>
+        <div class="aeh-reserva-medallion {{#if system.desmoralizado}}alerta-critico{{/if}}">
+          <div class="aeh-res-inputs">
+            <input type="number" name="system.postura.value" value="{{system.postura.value}}" min="0" />
+            <span>/</span>
+            <strong>{{system.postura.max}}</strong>
+          </div>
+          <span class="aeh-med-ribbon-bot">POSTURA</span>
+          {{#if system.desmoralizado}}<span class="aeh-estado-pill critico">Desmoralizado</span>{{/if}}
+        </div>
+      </div>
+
+      <!-- MENTE + VONTADE -->
+      <div class="aeh-attr-cluster">
+        <div class="aeh-attr-medallion">
+          <button type="button" class="aeh-med-ribbon-top" data-action="rollAtributo" data-atributo="mente" title="Rolar teste de Mente">
+            MENTE <i class="fas fa-dice-d10"></i>
+          </button>
+          <div class="aeh-med-total">{{system.atributos.mente.total}}</div>
+          <div class="aeh-med-edit-row">
+            <input type="number" name="system.atributos.mente.value" value="{{system.atributos.mente.value}}" min="0" title="Valor Base de Mente" />
+            <span class="aeh-med-plus">+</span>
+            <input type="number" name="system.atributos.mente.bonus" value="{{system.atributos.mente.bonus}}" title="Bônus Extra de Mente" />
+          </div>
+        </div>
+        <div class="aeh-reserva-medallion {{#if system.desmotivado}}alerta-critico{{/if}}">
+          <div class="aeh-res-inputs">
+            <input type="number" name="system.vontade.value" value="{{system.vontade.value}}" min="0" />
+            <span>/</span>
+            <strong>{{system.vontade.max}}</strong>
+          </div>
+          <span class="aeh-med-ribbon-bot">VONTADE</span>
+          {{#if system.desmotivado}}<span class="aeh-estado-pill critico">Desmotivado</span>{{/if}}
+        </div>
+      </div>
+
+      <!-- LOUCURA (satélite direita) -->
+      <div class="aeh-satellite-medallion {{#if system.mortoLoucura}}alerta-morte{{else if system.loucuraCritica}}alerta-critico{{/if}}">
+        <span class="aeh-med-tag">LOUCURA</span>
+        <input type="number" class="aeh-med-input-sm" name="system.loucura.value" value="{{system.loucura.value}}" min="0" />
+        <small class="aeh-med-sub">Crít {{system.loucura.critico}} | Máx {{system.loucura.max}}</small>
+        <div class="aeh-med-mini-btns">
+          <button type="button" class="aeh-mini-round" data-action="alterarLoucura" data-delta="-1" title="Remover 1 Loucura">-</button>
+          <button type="button" class="aeh-mini-round" data-action="alterarLoucura" data-delta="1" title="Adicionar 1 Loucura">+</button>
+          <button type="button" class="aeh-mini-round" data-action="resistirLoucura" title="Testar Mente (Sobrevivência) contra Loucura"><i class="fas fa-dice-d10"></i></button>
+        </div>
+        {{#if system.mortoLoucura}}
+          <span class="aeh-estado-pill morte">Enlouquecido</span>
+        {{else if system.loucuraCritica}}
+          <span class="aeh-estado-pill critico">Desvantagem</span>
+        {{/if}}
+      </div>
+    </div>
+
+    <!-- BARRA DE AÇÕES RÁPIDAS DE RESERVAS -->
+    <div class="aeh-recovery-strip">
+      <span class="aeh-badge aeh-badge-gold"><i class="fas fa-shield-alt"></i> RD: {{system.resistenciaDanoTotal}}</span>
+      <span class="aeh-badge"><i class="fas fa-chess-rook"></i> Poder Exército: {{system.poderCombateMassa}}</span>
+      <div class="aeh-recovery-btns">
+        <button type="button" class="aeh-btn aeh-btn-xs" data-action="descansar" title="Descanso (8h): +1 Saúde, Postura e Vontade">Descansar (+1)</button>
+        <button type="button" class="aeh-btn aeh-btn-xs" data-action="tratamento" title="Tratamento / Casa de Cura: +2 Saúde, Postura e Vontade">Tratamento (+2)</button>
+        <button type="button" class="aeh-btn aeh-btn-xs" data-action="tratarLoucura" title="Tratar Loucura de alguém: Espírito (Artes/Conhecimento)">Tratar Loucura</button>
+        <button type="button" class="aeh-btn aeh-btn-xs" data-action="distribuirAtributos" data-modo="resetReservas" title="Restaurar Saúde, Postura e Vontade ao máximo">Restaurar Máx.</button>
+        <button type="button" class="aeh-btn aeh-btn-xs" data-action="distribuirAtributos" data-modo="333" title="Distribuir 3, 3, 3 equilibrado">3 / 3 / 3</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ABAS TEMÁTICAS -->
+  <nav class="aeh-tabs">
+    <button type="button" class="aeh-tab-btn {{#if (eq activeTab 'cronica')}}active{{/if}}" data-action="changeTab" data-tab="cronica">
+      <i class="fas fa-scroll"></i> Perícias, Qualidades &amp; Feitiços
+    </button>
+    <button type="button" class="aeh-tab-btn {{#if (eq activeTab 'combate')}}active{{/if}}" data-action="changeTab" data-tab="combate">
+      <i class="fas fa-swords"></i> Combate &amp; Pertences
+    </button>
+    <button type="button" class="aeh-tab-btn {{#if (eq activeTab 'acoes')}}active{{/if}}" data-action="changeTab" data-tab="acoes">
+      <i class="fas fa-compass"></i> Ações, Ofícios &amp; Armadilhas
+    </button>
+    <button type="button" class="aeh-tab-btn {{#if (eq activeTab 'evolucao')}}active{{/if}}" data-action="changeTab" data-tab="evolucao">
+      <i class="fas fa-crown"></i> Evolução &amp; Campanha
+    </button>
+    <button type="button" class="aeh-tab-btn {{#if (eq activeTab 'passado')}}active{{/if}}" data-action="changeTab" data-tab="passado">
+      <i class="fas fa-feather-alt"></i> Passado &amp; Notas
+    </button>
+  </nav>
+
+  <!-- CORPO DA FICHA -->
+  <section class="aeh-sheet-body">
+    <!-- ABA 1: PERÍCIAS, QUALIDADES & FEITIÇOS (ESPELHO DA PÁGINA 1 DE AH_FICHA.PDF) -->
+    {{#if (eq activeTab 'cronica')}}
+      <div class="aeh-grid-2">
+        <!-- PERÍCIAS -->
+        <div class="aeh-panel">
+          <div class="aeh-panel-header">
+            <h3><i class="fas fa-book-open"></i> Perícias ({{pericias.length}})</h3>
+            <div class="aeh-header-tools">
+              <button type="button" class="aeh-btn aeh-btn-xs" data-action="abrirCompendio" data-pack="pericias">Compêndio</button>
+              <button type="button" class="aeh-btn aeh-btn-xs aeh-btn-primary" data-action="createItem" data-type="pericia">+ Nova</button>
+            </div>
+          </div>
+
+          <div class="aeh-item-list">
+            {{#each pericias}}
+              <div class="aeh-item-row">
+                <div class="item-main">
+                  <div class="item-title-line">
+                    <span class="item-title">{{this.name}}</span>
+                    <button type="button" class="aeh-mini-tag {{#if this.system.perito}}tag-gold{{/if}}" data-action="togglePerito" data-item-id="{{this.id}}" title="Clique para alternar Qualidade Perito (+4 em vez de +2)">
+                      {{#if this.system.perito}}+4 Perito{{else}}+2{{/if}}
+                    </button>
+                  </div>
+                </div>
+                <div class="item-controls">
+                  <button type="button" class="aeh-btn aeh-btn-xs aeh-btn-primary" data-action="rollPericia" data-item-id="{{this.id}}">
+                    <i class="fas fa-dice-d10"></i>
+                  </button>
+                  <button type="button" class="aeh-icon-btn" data-action="postItem" data-item-id="{{this.id}}" title="Chat"><i class="fas fa-comment"></i></button>
+                  <button type="button" class="aeh-icon-btn" data-action="editItem" data-item-id="{{this.id}}" title="Editar"><i class="fas fa-edit"></i></button>
+                  <button type="button" class="aeh-icon-btn" data-action="deleteItem" data-item-id="{{this.id}}" title="Remover"><i class="fas fa-trash"></i></button>
+                </div>
+              </div>
+            {{else}}
+              <div class="aeh-empty">Arraste 3 Perícias iniciais do <strong>Compêndio</strong> ou crie uma nova.</div>
+            {{/each}}
+          </div>
+        </div>
+
+        <!-- QUALIDADES -->
+        <div class="aeh-panel">
+          <div class="aeh-panel-header">
+            <h3><i class="fas fa-star"></i> Qualidades ({{qualidades.length}})</h3>
+            <div class="aeh-header-tools">
+              <button type="button" class="aeh-btn aeh-btn-xs" data-action="abrirCompendio" data-pack="qualidades">Compêndio</button>
+              <button type="button" class="aeh-btn aeh-btn-xs aeh-btn-primary" data-action="createItem" data-type="qualidade">+ Nova</button>
+            </div>
+          </div>
+
+          <div class="aeh-item-list">
+            {{#each qualidades}}
+              <div class="aeh-item-row">
+                <div class="item-main">
+                  <div class="item-title-line">
+                    <span class="item-title">{{this.name}}</span>
+                    <span class="aeh-mini-tag">{{#if (eq this.system.tipo 'ativa')}}Ativa{{else}}Passiva{{/if}}</span>
+                    {{#if this.system.bonusSaude}}<span class="aeh-mini-tag">+{{this.system.bonusSaude}} Saúde</span>{{/if}}
+                    {{#if this.system.bonusPostura}}<span class="aeh-mini-tag">+{{this.system.bonusPostura}} Postura</span>{{/if}}
+                    {{#if this.system.bonusVontade}}<span class="aeh-mini-tag">+{{this.system.bonusVontade}} Vontade</span>{{/if}}
+                    {{#if this.system.bonusRD}}<span class="aeh-mini-tag">+{{this.system.bonusRD}} RD</span>{{/if}}
+                  </div>
+                  {{#if this.system.detalhe}}<small class="aeh-muted">{{this.system.detalhe}}</small>{{/if}}
+                </div>
+                <div class="item-controls">
+                  {{#if (eq this.system.tipo 'ativa')}}
+                    <button type="button" class="aeh-btn aeh-btn-xs aeh-btn-primary" data-action="usarQualidadeAtiva" data-item-id="{{this.id}}" title="Usar Qualidade Ativa">
+                      <i class="fas fa-dice-d10"></i>
+                    </button>
+                  {{/if}}
+                  <button type="button" class="aeh-icon-btn" data-action="postItem" data-item-id="{{this.id}}" title="Chat"><i class="fas fa-comment"></i></button>
+                  <button type="button" class="aeh-icon-btn" data-action="editItem" data-item-id="{{this.id}}" title="Editar"><i class="fas fa-edit"></i></button>
+                  <button type="button" class="aeh-icon-btn" data-action="deleteItem" data-item-id="{{this.id}}" title="Remover"><i class="fas fa-trash"></i></button>
+                </div>
+              </div>
+            {{else}}
+              <div class="aeh-empty">Arraste 3 Qualidades iniciais do <strong>Compêndio</strong> (60 disponíveis!).</div>
+            {{/each}}
+          </div>
+        </div>
+      </div>
+
+      <!-- FEITIÇOS (BASE DA PÁGINA 1 DE AH_FICHA.PDF) -->
+      <div class="aeh-panel aeh-panel-magic">
+        <div class="aeh-panel-header">
+          <div>
+            <h3><i class="fas fa-bolt"></i> Feitiços ({{feiticos.length}}{{#if system.maxFeiticosIniciais}} / Iniciais: {{system.maxFeiticosIniciais}}{{/if}})</h3>
+            <small class="aeh-muted">Conjurar exige Atributo + Feitiçaria, consome Vontade e pode impor marcadores de Fome ou Loucura.</small>
+          </div>
+          <div class="aeh-header-tools">
+            <button type="button" class="aeh-btn aeh-btn-xs" data-action="abrirCompendio" data-pack="feiticos">Compêndio de Feitiços</button>
+            <button type="button" class="aeh-btn aeh-btn-xs aeh-btn-primary" data-action="createItem" data-type="feitico">+ Novo Feitiço</button>
+          </div>
+        </div>
+
+        <table class="aeh-table">
+          <thead>
+            <tr>
+              <th>Feitiço</th>
+              <th>Atributo</th>
+              <th>Custo</th>
+              <th>Efeito</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{#each feiticos}}
+              <tr>
+                <td>
+                  <strong>{{this.name}}</strong>
+                  {{#if this.system.domSobrenatural}}<span class="aeh-mini-tag tag-gold">Dom Sobrenatural</span>{{/if}}
+                </td>
+                <td style="text-transform: capitalize;">{{this.system.atributo}}</td>
+                <td>
+                  {{this.system.custoVontade}} Vont.
+                  {{#if this.system.custoFome}}<span class="aeh-mini-tag warn">+{{this.system.custoFome}} Fome</span>{{/if}}
+                  {{#if this.system.custoLoucura}}<span class="aeh-mini-tag warn">+{{this.system.custoLoucura}} Louc.</span>{{/if}}
+                </td>
+                <td class="aeh-desc-cell">{{this.system.descricao}}</td>
+                <td class="aeh-table-actions">
+                  <button type="button" class="aeh-btn aeh-btn-xs aeh-btn-primary" data-action="conjurarFeitico" data-item-id="{{this.id}}" title="Conjurar (desconta Vontade e aplica Fome/Loucura)">
+                    Conjurar
+                  </button>
+                  <button type="button" class="aeh-icon-btn" data-action="postItem" data-item-id="{{this.id}}"><i class="fas fa-comment"></i></button>
+                  <button type="button" class="aeh-icon-btn" data-action="editItem" data-item-id="{{this.id}}"><i class="fas fa-edit"></i></button>
+                  <button type="button" class="aeh-icon-btn" data-action="deleteItem" data-item-id="{{this.id}}"><i class="fas fa-trash"></i></button>
+                </td>
+              </tr>
+            {{else}}
+              <tr><td colspan="5" class="aeh-empty">Nenhum feitiço conhecido. Personagens com a perícia <strong>Feitiçaria</strong> começam com feitiços iguais ao atributo Mente (dobrado se também possuírem a qualidade Feiticeiro).</td></tr>
+            {{/each}}
+          </tbody>
+        </table>
+      </div>
+    {{/if}}
+
+    <!-- ABA 2: COMBATE & PERTENCES -->
+    {{#if (eq activeTab 'combate')}}
+      <div class="aeh-panel">
+        <div class="aeh-panel-header">
+          <h3><i class="fas fa-swords"></i> Combate, Reação &amp; Fuga</h3>
+          <span class="aeh-badge aeh-badge-gold">Resistência a Dano (RD): {{system.resistenciaDanoTotal}}</span>
+        </div>
+        <div class="aeh-combat-quickbar">
+          <button type="button" class="aeh-btn aeh-btn-primary" data-action="atacarArma" data-alcance="corporal">Ataque Corporal</button>
+          <button type="button" class="aeh-btn aeh-btn-primary" data-action="atacarArma" data-alcance="distancia">Ataque à Distância</button>
+          <button type="button" class="aeh-btn" data-action="defenderFisico" data-pericia="Combate Corporal">Defender (Corporal)</button>
+          <button type="button" class="aeh-btn" data-action="defenderFisico" data-pericia="Combate à Distância">Defender (Distância)</button>
+          <button type="button" class="aeh-btn" data-action="fugirCombate">Fugir (Atletismo)</button>
+        </div>
+      </div>
+
+      <!-- ARMAS -->
+      <div class="aeh-panel">
+        <div class="aeh-panel-header">
+          <h3><i class="fas fa-khanda"></i> Armas</h3>
+          <div class="aeh-header-tools">
+            <button type="button" class="aeh-btn aeh-btn-xs" data-action="abrirCompendio" data-pack="armas">Compêndio de Armas</button>
+            <button type="button" class="aeh-btn aeh-btn-xs aeh-btn-primary" data-action="createItem" data-type="arma">+ Nova Arma</button>
+          </div>
+        </div>
+        <table class="aeh-table">
+          <thead>
+            <tr>
+              <th>Arma</th>
+              <th>Alcance</th>
+              <th>Dano</th>
+              <th>Características</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{#each armas}}
+              <tr>
+                <td><strong>{{this.name}}</strong></td>
+                <td>{{#if (eq this.system.alcance 'distancia')}}Distância{{else}}Corporal{{/if}}</td>
+                <td>
+                  {{#if (eq this.system.tipoDano 'fixo')}}
+                    {{this.system.danoFixo}}
+                  {{else if (eq this.system.tipoDano 'nenhum')}}
+                    Especial
+                  {{else}}
+                    Corpo +{{this.system.bonusDano}} (<strong>{{add ../system.atributos.corpo.total this.system.bonusDano}}</strong>)
+                  {{/if}}
+                </td>
+                <td>
+                  {{#if this.system.leve}}<span class="aeh-mini-tag">Leve</span>{{/if}}
+                  {{#if this.system.pesada}}<span class="aeh-mini-tag">Pesada</span>{{/if}}
+                  {{#if this.system.duasMaos}}<span class="aeh-mini-tag">2 Mãos</span>{{/if}}
+                  {{#if this.system.agarrar}}<span class="aeh-mini-tag tag-gold">Agarrar</span>{{/if}}
+                  {{#if this.system.enredar}}<span class="aeh-mini-tag tag-gold">Enredar</span>{{/if}}
+                  {{#if this.system.retorno}}<span class="aeh-mini-tag tag-gold">Retorno</span>{{/if}}
+                  {{#if this.system.veneno}}<span class="aeh-mini-tag warn">Veneno</span>{{/if}}
+                  {{#if this.system.usaMunicao}}
+                    <span class="aeh-mini-tag" title="Munição restante">Munição: {{this.system.municao}}</span>
+                  {{/if}}
+                </td>
+                <td class="aeh-table-actions">
+                  <button type="button" class="aeh-btn aeh-btn-xs aeh-btn-primary" data-action="atacarArma" data-item-id="{{this.id}}">Atacar</button>
+                  {{#if this.system.usaMunicao}}
+                    <button type="button" class="aeh-icon-btn" data-action="recarregarMunicao" data-item-id="{{this.id}}" title="Recarregar 10 munições"><i class="fas fa-redo"></i></button>
+                  {{/if}}
+                  <button type="button" class="aeh-icon-btn" data-action="editItem" data-item-id="{{this.id}}"><i class="fas fa-edit"></i></button>
+                  <button type="button" class="aeh-icon-btn" data-action="deleteItem" data-item-id="{{this.id}}"><i class="fas fa-trash"></i></button>
+                </td>
+              </tr>
+            {{else}}
+              <tr><td colspan="5" class="aeh-empty">Nenhuma arma equipada. Arraste do <strong>Compêndio de Armas</strong> (Tabela 1 completa).</td></tr>
+            {{/each}}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- ARMADURAS E ESCUDOS -->
+      <div class="aeh-panel">
+        <div class="aeh-panel-header">
+          <h3><i class="fas fa-shield-alt"></i> Armaduras &amp; Escudos</h3>
+          <div class="aeh-header-tools">
+            <button type="button" class="aeh-btn aeh-btn-xs" data-action="abrirCompendio" data-pack="armaduras">Compêndio de Armaduras</button>
+            <button type="button" class="aeh-btn aeh-btn-xs aeh-btn-primary" data-action="createItem" data-type="armadura">+ Nova</button>
+          </div>
+        </div>
+        <table class="aeh-table">
+          <thead>
+            <tr>
+              <th>Uso</th>
+              <th>Proteção</th>
+              <th>RD</th>
+              <th>Características</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{#each armaduras}}
+              <tr>
+                <td><input type="checkbox" {{#if this.system.equipada}}checked{{/if}} data-action="toggleEquipItem" data-item-id="{{this.id}}" /></td>
+                <td><strong>{{this.name}}</strong></td>
+                <td>-{{this.system.resistenciaDano}}</td>
+                <td>
+                  {{#if this.system.desajeitada}}<span class="aeh-mini-tag warn">Desajeitada</span>{{/if}}
+                  {{#if this.system.leve}}<span class="aeh-mini-tag">Leve</span>{{/if}}
+                  {{#if this.system.pesada}}<span class="aeh-mini-tag">Pesada</span>{{/if}}
+                  {{#if this.system.escudo}}<span class="aeh-mini-tag">Escudo</span>{{/if}}
+                  {{#if this.system.combate}}<span class="aeh-mini-tag tag-gold">Combate (Corpo +1)</span>{{/if}}
+                </td>
+                <td class="aeh-table-actions">
+                  {{#if this.system.combate}}
+                    <button type="button" class="aeh-btn aeh-btn-xs aeh-btn-primary" data-action="atacarArmaduraCombate" data-item-id="{{this.id}}">Golpear</button>
+                  {{/if}}
+                  <button type="button" class="aeh-icon-btn" data-action="editItem" data-item-id="{{this.id}}"><i class="fas fa-edit"></i></button>
+                  <button type="button" class="aeh-icon-btn" data-action="deleteItem" data-item-id="{{this.id}}"><i class="fas fa-trash"></i></button>
+                </td>
+              </tr>
+            {{else}}
+              <tr><td colspan="5" class="aeh-empty">Nenhuma armadura ou escudo. Arraste do Compêndio (Tabela 2 completa).</td></tr>
+            {{/each}}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- ARTEFATOS DE PODER & ALQUIMIA -->
+      <div class="aeh-panel">
+        <div class="aeh-panel-header">
+          <h3><i class="fas fa-gem"></i> Artefatos de Poder &amp; Alquimia (Lótus / Runas)</h3>
+          <div class="aeh-header-tools">
+            <button type="button" class="aeh-btn aeh-btn-xs" data-action="abrirCompendio" data-pack="artefatos">Compêndio de Artefatos</button>
+            <button type="button" class="aeh-btn aeh-btn-xs aeh-btn-primary" data-action="createItem" data-type="artefato">+ Novo</button>
+          </div>
+        </div>
+        <table class="aeh-table">
+          <thead>
+            <tr>
+              <th>Uso</th>
+              <th>Artefato / Alquimia</th>
+              <th>Tipo / Cargas</th>
+              <th>Efeito</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{#each artefatos}}
+              <tr>
+                <td><input type="checkbox" {{#if this.system.equipado}}checked{{/if}} data-action="toggleEquipArtefato" data-item-id="{{this.id}}" /></td>
+                <td><strong>{{this.name}}</strong></td>
+                <td>
+                  <span class="aeh-mini-tag">{{#if (eq this.system.categoria 'alquimia')}}Alquimia{{else}}Artefato{{/if}}</span>
+                  {{#if this.system.cargas}}<span class="aeh-mini-tag">Cargas: {{this.system.cargas}}</span>{{/if}}
+                </td>
+                <td class="aeh-desc-cell">{{this.system.descricao}}</td>
+                <td class="aeh-table-actions">
+                  <button type="button" class="aeh-icon-btn" data-action="postItem" data-item-id="{{this.id}}"><i class="fas fa-comment"></i></button>
+                  <button type="button" class="aeh-icon-btn" data-action="editItem" data-item-id="{{this.id}}"><i class="fas fa-edit"></i></button>
+                  <button type="button" class="aeh-icon-btn" data-action="deleteItem" data-item-id="{{this.id}}"><i class="fas fa-trash"></i></button>
+                </td>
+              </tr>
+            {{else}}
+              <tr><td colspan="5" class="aeh-empty">Nenhum artefato ou preparado alquímico.</td></tr>
+            {{/each}}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- PERTENCES & DANOS DIVERSOS -->
+      <div class="aeh-grid-2">
+        <div class="aeh-panel">
+          <div class="aeh-panel-header">
+            <h3><i class="fas fa-sack-dollar"></i> Pertences &amp; Equipamentos</h3>
+            <button type="button" class="aeh-btn aeh-btn-xs aeh-btn-primary" data-action="createItem" data-type="equipamento">+ Pertence</button>
+          </div>
+          <table class="aeh-table">
+            <thead>
+              <tr><th>Item</th><th>Qtd</th><th>Preço</th><th>Ações</th></tr>
+            </thead>
+            <tbody>
+              {{#each equipamentos}}
+                <tr>
+                  <td><strong>{{this.name}}</strong></td>
+                  <td>{{this.system.quantidade}}</td>
+                  <td>{{this.system.custo}} m.</td>
+                  <td class="aeh-table-actions">
+                    <button type="button" class="aeh-icon-btn" data-action="postItem" data-item-id="{{this.id}}"><i class="fas fa-comment"></i></button>
+                    <button type="button" class="aeh-icon-btn" data-action="editItem" data-item-id="{{this.id}}"><i class="fas fa-edit"></i></button>
+                    <button type="button" class="aeh-icon-btn" data-action="deleteItem" data-item-id="{{this.id}}"><i class="fas fa-trash"></i></button>
+                  </td>
+                </tr>
+              {{else}}
+                <tr><td colspan="4" class="aeh-empty">Nenhum pertence cadastrado.</td></tr>
+              {{/each}}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="aeh-panel">
+          <h3><i class="fas fa-fire"></i> Danos Diversos (Tabela 7)</h3>
+          <div class="aeh-diverse-row">
+            <span>Queda (Altura - 3):</span>
+            <input type="number" data-field="alturaQueda" value="5" min="0" style="width:55px;" />
+            <button type="button" class="aeh-btn aeh-btn-xs" data-action="aplicarDanoDiverso" data-fonte="queda">Aplicar</button>
+          </div>
+          <div class="aeh-diverse-row">
+            <span>Fogo / Ácido (3 a 10):</span>
+            <input type="number" data-field="danoFogoAcido" value="3" min="3" max="10" style="width:55px;" />
+            <button type="button" class="aeh-btn aeh-btn-xs" data-action="aplicarDanoDiverso" data-fonte="fogo">Aplicar</button>
+          </div>
+          <div class="aeh-diverse-row">
+            <span>Veneno / Explosivos (2 a 8):</span>
+            <input type="number" data-field="danoVeneno" value="2" min="2" max="8" style="width:55px;" />
+            <button type="button" class="aeh-btn aeh-btn-xs" data-action="aplicarDanoDiverso" data-fonte="veneno">Aplicar</button>
+          </div>
+          <hr class="aeh-hr" />
+          <div class="aeh-grid-3">
+            <div class="aeh-form-group"><label>+Saúde Extra</label><input type="number" name="system.saude.bonus" value="{{system.saude.bonus}}" /></div>
+            <div class="aeh-form-group"><label>+Postura Extra</label><input type="number" name="system.postura.bonus" value="{{system.postura.bonus}}" /></div>
+            <div class="aeh-form-group"><label>+Vontade Extra</label><input type="number" name="system.vontade.bonus" value="{{system.vontade.bonus}}" /></div>
+          </div>
+        </div>
+      </div>
+    {{/if}}
+
+    <!-- ABA 3: AÇÕES HIBORIANAS, OFÍCIOS & ARMADILHAS -->
+    {{#if (eq activeTab 'acoes')}}
+      <div class="aeh-panel">
+        <div class="aeh-panel-header">
+          <h3><i class="fas fa-compass"></i> Ações na Era Hiboriana — {{system.localizacaoAtual}}</h3>
+          <label class="aeh-checkbox">
+            <input type="checkbox" name="system.investigadoCrime" {{#if system.investigadoCrime}}checked{{/if}} />
+            <span>Procurado pela Guarda / Crime</span>
+          </label>
+        </div>
+
+        <div class="aeh-actions-grid">
+          <button type="button" class="aeh-btn aeh-btn-sm" data-action="acaoHiboriana" data-acao="abrigo">Abrigo / Comida (Sobrevivência)</button>
+          <button type="button" class="aeh-btn aeh-btn-sm" data-action="acaoHiboriana" data-acao="comprar">Comprar / Barganhar (Manipulação)</button>
+          <button type="button" class="aeh-btn aeh-btn-sm" data-action="acaoHiboriana" data-acao="encontrarPessoa">Encontrar Pessoa (Investigação)</button>
+          <button type="button" class="aeh-btn aeh-btn-sm" data-action="acaoHiboriana" data-acao="interagirPersonagem">Interagir com NPC (Oráculo)</button>
+        </div>
+
+        <h4 class="aeh-subhead">Conseguir Moedas</h4>
+        <div class="aeh-actions-grid">
+          <button type="button" class="aeh-btn aeh-btn-sm" data-action="acaoHiboriana" data-acao="trabalharHonesto">Trabalho Honesto (+25 m./dia)</button>
+          <button type="button" class="aeh-btn aeh-btn-sm" data-action="acaoHiboriana" data-acao="roubarEspancar">Roubar / Espancar (20+1D10)</button>
+          <button type="button" class="aeh-btn aeh-btn-sm" data-action="acaoHiboriana" data-acao="convencerLudibriar">Ludibriar (20+1D10)</button>
+          <button type="button" class="aeh-btn aeh-btn-sm" data-action="acaoHiboriana" data-acao="baterCarteiras">Bater Carteiras (20+1D10)</button>
+        </div>
+      </div>
+
+      <!-- OFÍCIOS -->
+      <div class="aeh-panel">
+        <div class="aeh-panel-header">
+          <h3><i class="fas fa-hammer"></i> Ofícios, Caça &amp; Alquimia (Capítulo 3)</h3>
+          <div class="aeh-inline-input">
+            <label style="font-size:0.75rem;">Custo (100 m. = 1 dia):</label>
+            <input type="number" data-field="custoOficio" value="100" min="20" step="20" style="width:80px;" />
+          </div>
+        </div>
+        <div class="aeh-actions-grid">
+          <button type="button" class="aeh-btn aeh-btn-sm" data-action="testarOficio" data-tipo="oficios">Itens / Fortificações (Ofícios)</button>
+          <button type="button" class="aeh-btn aeh-btn-sm" data-action="testarOficio" data-tipo="veiculos">Veículos (Condução)</button>
+          <button type="button" class="aeh-btn aeh-btn-sm" data-action="testarOficio" data-tipo="pocao">Poções / Unguentos (Herbanário)</button>
+          <button type="button" class="aeh-btn aeh-btn-sm" data-action="testarOficio" data-tipo="veneno">Venenos (Mensageiro da Morte)</button>
+          <button type="button" class="aeh-btn aeh-btn-sm" data-action="testarOficio" data-tipo="artefato">Artefatos (Mestre Artífice)</button>
+          <button type="button" class="aeh-btn aeh-btn-sm" data-action="testarOficio" data-tipo="caca">Caçar / Abater Animal (Sobrevivência)</button>
+        </div>
+      </div>
+
+      <!-- ARMADILHAS -->
+      <div class="aeh-panel">
+        <div class="aeh-panel-header">
+          <h3><i class="fas fa-spider"></i> Armadilhas (Qualidade Armadilheiro — pág. 68)</h3>
+        </div>
+        <div class="aeh-trap-builder">
+          <div class="aeh-grid-2">
+            <select data-field="efeitoNovaArmadilha">
+              {{#each efeitosArmadilha}}
+                <option value="{{@key}}">{{this.label}} — {{this.descricao}}</option>
+              {{/each}}
+            </select>
+            <button type="button" class="aeh-btn aeh-btn-sm aeh-btn-primary" data-action="montarArmadilha">
+              <i class="fas fa-dice-d10"></i> Montar Armadilha — Mente (Sobrevivência)
+            </button>
+          </div>
+          <label class="aeh-checkbox">
+            <input type="checkbox" data-field="perigoSecArmadilha" />
+            <span>Incluir Perigo Secundário para encontrar/desarmar (10 + BP, máx. 15)</span>
+          </label>
+        </div>
+        {{#if armadilhas.length}}
+          <div class="aeh-item-list" style="margin-top:8px;">
+            {{#each armadilhas}}
+              <div class="aeh-item-row">
+                <div class="item-main">
+                  <span class="item-title">{{this.name}}</span>
+                  <span class="aeh-mini-tag">BP +{{this.system.bonusPoder}}</span>
+                  <p class="item-sub">{{this.system.descricao}}</p>
+                </div>
+                <div class="item-controls">
+                  <button type="button" class="aeh-icon-btn" data-action="postItem" data-item-id="{{this.id}}"><i class="fas fa-comment"></i></button>
+                  <button type="button" class="aeh-icon-btn" data-action="deleteItem" data-item-id="{{this.id}}"><i class="fas fa-trash"></i></button>
+                </div>
+              </div>
+            {{/each}}
+          </div>
+        {{/if}}
+      </div>
+    {{/if}}
+
+    <!-- ABA 4: EVOLUÇÃO, METAS, AVENTURA & CAMPANHA -->
+    {{#if (eq activeTab 'evolucao')}}
+      <div class="aeh-panel">
+        <div class="aeh-panel-header">
+          <h3><i class="fas fa-crown"></i> Evolução (Experiência — pág. 109)</h3>
+          <div class="aeh-header-tools">
+            <span>Dias: <input type="number" name="system.diasVividos" value="{{system.diasVividos}}" style="width:52px;" /></span>
+            <span>XP Disp.: <input type="number" name="system.experiencia.value" value="{{system.experiencia.value}}" style="width:52px;" /></span>
+            <span>XP Total: <input type="number" name="system.experiencia.total" value="{{system.experiencia.total}}" style="width:52px;" /></span>
+          </div>
+        </div>
+
+        <div class="aeh-grid-2" style="margin-bottom:8px;">
+          <button type="button" class="aeh-btn aeh-btn-xs" data-action="addDiaVivido">+1 Dia Vivido (+1 XP)</button>
+          <button type="button" class="aeh-btn aeh-btn-xs" data-action="addLocalAventura">+1 Local Visitado em Aventura (+1 XP)</button>
+        </div>
+
+        <div class="aeh-actions-grid">
+          <button type="button" class="aeh-btn aeh-btn-sm" data-action="gastarXp" data-tipo="atributo">+1 Atributo (20 XP)</button>
+          <button type="button" class="aeh-btn aeh-btn-sm" data-action="gastarXp" data-tipo="pericia">Nova Perícia (15 XP)</button>
+          <button type="button" class="aeh-btn aeh-btn-sm" data-action="gastarXp" data-tipo="qualidade">Nova Qualidade (20 XP)</button>
+          <button type="button" class="aeh-btn aeh-btn-sm aeh-btn-primary" data-action="gastarXp" data-tipo="feitico">Novo Feitiço (10 XP)</button>
+        </div>
+      </div>
+
+      <div class="aeh-grid-2">
+        <div class="aeh-panel">
+          <div class="aeh-panel-header">
+            <h3><i class="fas fa-flag"></i> Metas Pessoais</h3>
+            <button type="button" class="aeh-btn aeh-btn-xs aeh-btn-primary" data-action="createItem" data-type="meta">+ Meta</button>
+          </div>
+          <ul class="aeh-metas-list">
+            {{#each metas}}
+              <li class="aeh-meta-item {{#if this.system.concluida}}concluida{{/if}}">
+                <input type="checkbox" {{#if this.system.concluida}}checked{{/if}} data-action="toggleMetaConcluida" data-item-id="{{this.id}}" />
+                <span class="meta-name">{{this.name}}</span>
+                <div class="meta-btns">
+                  <button type="button" class="aeh-icon-btn" data-action="editItem" data-item-id="{{this.id}}"><i class="fas fa-edit"></i></button>
+                  <button type="button" class="aeh-icon-btn" data-action="deleteItem" data-item-id="{{this.id}}"><i class="fas fa-trash"></i></button>
+                </div>
+              </li>
+            {{else}}
+              <li class="aeh-empty">Nenhuma meta pessoal cadastrada.</li>
+            {{/each}}
+          </ul>
+        </div>
+
+        <div class="aeh-panel">
+          <h3><i class="fas fa-dungeon"></i> Aventura &amp; Campanha</h3>
+          <div class="aeh-form-group">
+            <label>Enredo da Aventura Atual (Locais 0–5)</label>
+            <div class="aeh-inline-input">
+              <input type="text" name="system.aventura.enredo" value="{{system.aventura.enredo}}" placeholder="Tabela 12-A..." style="flex:1;" />
+              <input type="number" name="system.aventura.locaisVisitados" value="{{system.aventura.locaisVisitados}}" min="0" max="5" style="width:50px;" />
+            </div>
+          </div>
+          <div class="aeh-form-group">
+            <label>Campanha (Ideia Central &amp; Falhas)</label>
+            <div class="aeh-inline-input">
+              <input type="text" name="system.campanha.ideiaCentral" value="{{system.campanha.ideiaCentral}}" placeholder="Objetivo maior..." style="flex:1;" />
+              <input type="number" name="system.campanha.falhas" value="{{system.campanha.falhas}}" min="0" style="width:50px;" title="Falhas acumuladas" />
+            </div>
+          </div>
+        </div>
+      </div>
+    {{/if}}
+
+    <!-- ABA 5: PASSADO, TRADIÇÃO, RELIGIÃO & NOTAS (PÁGINA 2 DE AH_FICHA.PDF) -->
+    {{#if (eq activeTab 'passado')}}
+      <div class="aeh-panel">
+        <div class="aeh-grid-3">
+          <div class="aeh-form-group">
+            <label>Tradição Arcana (se Feiticeiro)</label>
+            <input type="text" name="system.tradicaoArcana" value="{{system.tradicaoArcana}}" list="aeh-tradicoes-list" placeholder="Ex: Anel Negro da Estígia..." />
+            <datalist id="aeh-tradicoes-list">
+              {{#each tradicoesArcanas}}<option value="{{this}}"></option>{{/each}}
+            </datalist>
+          </div>
+          <div class="aeh-form-group">
+            <label>Religião / Divindade</label>
+            <input type="text" name="system.religiao" value="{{system.religiao}}" placeholder="Ex: Crom, Mitra, Set, Asura..." />
+          </div>
+          <div class="aeh-form-group">
+            <label>Bônus Mental Acumulado</label>
+            <input type="number" name="system.bonusMentalFuturo" value="{{system.bonusMentalFuturo}}" />
+          </div>
+        </div>
+        <div class="aeh-form-group" style="margin-top:8px;">
+          <label>Idiomas Conhecidos</label>
+          <input type="text" name="system.idiomasLista" value="{{system.idiomasLista}}" placeholder="Língua materna + 5 idiomas (se possuir Idiomas ou Poliglota)..." />
+        </div>
+      </div>
+
+      <div class="aeh-panel">
+        <h3><i class="fas fa-book"></i> Passado &amp; Histórico</h3>
+        <textarea name="system.passado" rows="6" placeholder="Nascimento, família, criação, anseios e partida pelo Mundo Hiboriano...">{{system.passado}}</textarea>
+      </div>
+
+      <div class="aeh-panel">
+        <h3><i class="fas fa-feather-alt"></i> Notas de Crônica &amp; Diário</h3>
+        <textarea name="system.notas" rows="5" placeholder="Anotações de viagens, aliados, inimigos e pistas...">{{system.notas}}</textarea>
+      </div>
+    {{/if}}
+  </section>
+</div>

@@ -1,0 +1,217 @@
+<div class="aeh-sheet-container aeh-item-sheet">
+  <header class="aeh-sheet-header">
+    <div class="aeh-header-top">
+      <img class="aeh-item-img" src="{{item.img}}" alt="{{item.name}}" data-action="editImage" data-edit="img" title="Alterar ícone" />
+      <div class="aeh-title-row" style="flex:1;">
+        <input type="text" class="aeh-charname" name="name" value="{{item.name}}" placeholder="Nome do Item" />
+        <span class="aeh-badge aeh-badge-gold">{{typeLabel}}</span>
+        <button type="button" class="aeh-btn aeh-btn-xs aeh-btn-dark" data-action="postToChat">
+          <i class="fas fa-comment"></i> Chat
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section class="aeh-item-body">
+    {{#if (eq item.type 'pericia')}}
+      <div class="aeh-panel">
+        <p class="aeh-hint">
+          Cada Perícia concede <strong>+2</strong> na rolagem (ou <strong>+4</strong> caso esteja marcada com a Qualidade <strong>Perito</strong>). Ela é livre de Atributo — escolhido na hora do teste.
+        </p>
+        <div class="aeh-grid-2">
+          <div class="aeh-form-group">
+            <label>Identificador (Slug)</label>
+            <input type="text" name="system.slug" value="{{system.slug}}" placeholder="Ex: feiticaria" />
+          </div>
+          <label class="aeh-checkbox" style="align-self:end; padding-bottom:6px;">
+            <input type="checkbox" name="system.perito" {{#if system.perito}}checked{{/if}} />
+            <span><strong>Perito (+4 em vez de +2)</strong></span>
+          </label>
+        </div>
+      </div>
+    {{/if}}
+
+    {{#if (eq item.type 'qualidade')}}
+      <div class="aeh-panel">
+        <div class="aeh-grid-2">
+          <div class="aeh-form-group">
+            <label>Tipo de Qualidade</label>
+            <select name="system.tipo">
+              <option value="passiva" {{#if (eq system.tipo 'passiva')}}selected{{/if}}>Passiva (Automática)</option>
+              <option value="ativa" {{#if (eq system.tipo 'ativa')}}selected{{/if}}>Ativa (Requer Rolagem)</option>
+            </select>
+          </div>
+          <div class="aeh-form-group">
+            <label>Detalhe (Divindade / Nação / Tradição)</label>
+            <input type="text" name="system.detalhe" value="{{system.detalhe}}" placeholder="Ex: Mitra, Aquilônia, Anel Negro..." />
+          </div>
+        </div>
+        <h4 class="aeh-subhead">Modificadores Modulares</h4>
+        <div class="aeh-grid-3">
+          <div class="aeh-form-group"><label>+ Saúde Máx.</label><input type="number" name="system.bonusSaude" value="{{system.bonusSaude}}" /></div>
+          <div class="aeh-form-group"><label>+ Postura Máx.</label><input type="number" name="system.bonusPostura" value="{{system.bonusPostura}}" /></div>
+          <div class="aeh-form-group"><label>+ Vontade Máx.</label><input type="number" name="system.bonusVontade" value="{{system.bonusVontade}}" /></div>
+        </div>
+        <div class="aeh-grid-3" style="margin-top:6px;">
+          <div class="aeh-form-group"><label>+ RD</label><input type="number" name="system.bonusRD" value="{{system.bonusRD}}" /></div>
+          <div class="aeh-form-group"><label>+ Bônus em Teste</label><input type="number" name="system.bonusTeste" value="{{system.bonusTeste}}" /></div>
+          <div class="aeh-form-group"><label>Slug</label><input type="text" name="system.slug" value="{{system.slug}}" /></div>
+        </div>
+        <label class="aeh-checkbox" style="margin-top:6px;">
+          <input type="checkbox" name="system.concedeVantagem" {{#if system.concedeVantagem}}checked{{/if}} />
+          <span>Concede Vantagem (2D10) nos testes aplicáveis</span>
+        </label>
+      </div>
+    {{/if}}
+
+    {{#if (eq item.type 'feitico')}}
+      <div class="aeh-panel">
+        <div class="aeh-grid-2">
+          <div class="aeh-form-group">
+            <label>Atributo de Conjuração</label>
+            <select name="system.atributo">
+              {{#each atributos}}
+                <option value="{{@key}}" {{#if (eq ../system.atributo @key)}}selected{{/if}}>{{this.label}}</option>
+              {{/each}}
+            </select>
+          </div>
+          <div class="aeh-form-group">
+            <label>Texto de Custo (Referência)</label>
+            <input type="text" name="system.custoTexto" value="{{system.custoTexto}}" placeholder="Ex: 4 + 1 Loucura" />
+          </div>
+        </div>
+        <div class="aeh-grid-3" style="margin-top:6px;">
+          <div class="aeh-form-group"><label>Custo Vontade</label><input type="number" name="system.custoVontade" value="{{system.custoVontade}}" min="0" /></div>
+          <div class="aeh-form-group"><label>+ Marcador Fome</label><input type="number" name="system.custoFome" value="{{system.custoFome}}" min="0" /></div>
+          <div class="aeh-form-group"><label>+ Marcador Loucura</label><input type="number" name="system.custoLoucura" value="{{system.custoLoucura}}" min="0" /></div>
+        </div>
+        <label class="aeh-checkbox" style="margin-top:6px;">
+          <input type="checkbox" name="system.domSobrenatural" {{#if system.domSobrenatural}}checked{{/if}} />
+          <span><strong>Dom Sobrenatural:</strong> custa metade da Vontade (arredondado para cima, mín. 1)</span>
+        </label>
+      </div>
+    {{/if}}
+
+    {{#if (eq item.type 'arma')}}
+      <div class="aeh-panel">
+        <div class="aeh-grid-3">
+          <div class="aeh-form-group">
+            <label>Alcance</label>
+            <select name="system.alcance">
+              <option value="corporal" {{#if (eq system.alcance 'corporal')}}selected{{/if}}>Combate Corporal</option>
+              <option value="distancia" {{#if (eq system.alcance 'distancia')}}selected{{/if}}>Combate à Distância</option>
+            </select>
+          </div>
+          <div class="aeh-form-group">
+            <label>Tipo de Dano</label>
+            <select name="system.tipoDano">
+              <option value="corpo" {{#if (eq system.tipoDano 'corpo')}}selected{{/if}}>Corpo + Bônus</option>
+              <option value="fixo" {{#if (eq system.tipoDano 'fixo')}}selected{{/if}}>Dano Fixo</option>
+              <option value="nenhum" {{#if (eq system.tipoDano 'nenhum')}}selected{{/if}}>Especial (Sem dano direto)</option>
+            </select>
+          </div>
+          <div class="aeh-form-group"><label>Preço (Moedas)</label><input type="number" name="system.custo" value="{{system.custo}}" min="0" /></div>
+        </div>
+        <div class="aeh-grid-3" style="margin-top:6px;">
+          <div class="aeh-form-group"><label>Bônus Dano (+1/+2/+3)</label><input type="number" name="system.bonusDano" value="{{system.bonusDano}}" /></div>
+          <div class="aeh-form-group"><label>Dano Fixo</label><input type="number" name="system.danoFixo" value="{{system.danoFixo}}" /></div>
+          <div class="aeh-form-group"><label>Munição Atual</label><input type="number" name="system.municao" value="{{system.municao}}" min="0" /></div>
+        </div>
+        <h4 class="aeh-subhead">Características Especiais (pág. 51–52)</h4>
+        <div class="aeh-grid-3">
+          <label class="aeh-checkbox"><input type="checkbox" name="system.leve" {{#if system.leve}}checked{{/if}} /> <span>Leve</span></label>
+          <label class="aeh-checkbox"><input type="checkbox" name="system.pesada" {{#if system.pesada}}checked{{/if}} /> <span>Pesada</span></label>
+          <label class="aeh-checkbox"><input type="checkbox" name="system.duasMaos" {{#if system.duasMaos}}checked{{/if}} /> <span>Duas Mãos</span></label>
+          <label class="aeh-checkbox"><input type="checkbox" name="system.agarrar" {{#if system.agarrar}}checked{{/if}} /> <span>Agarrar</span></label>
+          <label class="aeh-checkbox"><input type="checkbox" name="system.enredar" {{#if system.enredar}}checked{{/if}} /> <span>Enredar</span></label>
+          <label class="aeh-checkbox"><input type="checkbox" name="system.retorno" {{#if system.retorno}}checked{{/if}} /> <span>Retorno</span></label>
+          <label class="aeh-checkbox"><input type="checkbox" name="system.veneno" {{#if system.veneno}}checked{{/if}} /> <span>Veneno</span></label>
+          <label class="aeh-checkbox"><input type="checkbox" name="system.usaMunicao" {{#if system.usaMunicao}}checked{{/if}} /> <span>Usa Munição</span></label>
+        </div>
+      </div>
+    {{/if}}
+
+    {{#if (eq item.type 'armadura')}}
+      <div class="aeh-panel">
+        <div class="aeh-grid-2">
+          <div class="aeh-form-group"><label>Resistência a Dano (RD)</label><input type="number" name="system.resistenciaDano" value="{{system.resistenciaDano}}" min="0" /></div>
+          <div class="aeh-form-group"><label>Preço (Moedas)</label><input type="number" name="system.custo" value="{{system.custo}}" min="0" /></div>
+        </div>
+        <div class="aeh-grid-3" style="margin-top:6px;">
+          <label class="aeh-checkbox"><input type="checkbox" name="system.equipada" {{#if system.equipada}}checked{{/if}} /> <span>Equipada</span></label>
+          <label class="aeh-checkbox"><input type="checkbox" name="system.desajeitada" {{#if system.desajeitada}}checked{{/if}} /> <span>Desajeitada</span></label>
+          <label class="aeh-checkbox"><input type="checkbox" name="system.leve" {{#if system.leve}}checked{{/if}} /> <span>Leve</span></label>
+          <label class="aeh-checkbox"><input type="checkbox" name="system.pesada" {{#if system.pesada}}checked{{/if}} /> <span>Pesada</span></label>
+          <label class="aeh-checkbox"><input type="checkbox" name="system.escudo" {{#if system.escudo}}checked{{/if}} /> <span>Escudo</span></label>
+          <label class="aeh-checkbox"><input type="checkbox" name="system.combate" {{#if system.combate}}checked{{/if}} /> <span>Combate (Corpo +1)</span></label>
+        </div>
+      </div>
+    {{/if}}
+
+    {{#if (eq item.type 'artefato')}}
+      <div class="aeh-panel">
+        <div class="aeh-grid-3">
+          <div class="aeh-form-group">
+            <label>Categoria</label>
+            <select name="system.categoria">
+              <option value="artefato" {{#if (eq system.categoria 'artefato')}}selected{{/if}}>Artefato de Poder</option>
+              <option value="alquimia" {{#if (eq system.categoria 'alquimia')}}selected{{/if}}>Alquimia / Lótus</option>
+            </select>
+          </div>
+          <div class="aeh-form-group"><label>Valor</label><input type="text" name="system.custo" value="{{system.custo}}" /></div>
+          <div class="aeh-form-group"><label>Cargas / Usos</label><input type="number" name="system.cargas" value="{{system.cargas}}" min="0" /></div>
+        </div>
+        <div class="aeh-grid-2" style="margin-top:6px;">
+          <div class="aeh-form-group"><label>Reduz Custo Vontade (-X)</label><input type="number" name="system.reduzCustoVontade" value="{{system.reduzCustoVontade}}" min="0" /></div>
+          <label class="aeh-checkbox" style="align-self:end; padding-bottom:6px;">
+            <input type="checkbox" name="system.concedeVantagemFeiticaria" {{#if system.concedeVantagemFeiticaria}}checked{{/if}} />
+            <span>Vantagem em Feitiçaria</span>
+          </label>
+        </div>
+      </div>
+    {{/if}}
+
+    {{#if (eq item.type 'equipamento')}}
+      <div class="aeh-panel">
+        <div class="aeh-grid-3">
+          <div class="aeh-form-group">
+            <label>Categoria</label>
+            <select name="system.categoria">
+              <option value="equipamento" {{#if (eq system.categoria 'equipamento')}}selected{{/if}}>Equipamento</option>
+              <option value="vestuario" {{#if (eq system.categoria 'vestuario')}}selected{{/if}}>Vestuário</option>
+              <option value="alimento" {{#if (eq system.categoria 'alimento')}}selected{{/if}}>Alimento / Bebida</option>
+              <option value="animal" {{#if (eq system.categoria 'animal')}}selected{{/if}}>Animal / Montaria</option>
+              <option value="veiculo" {{#if (eq system.categoria 'veiculo')}}selected{{/if}}>Veículo</option>
+              <option value="recurso" {{#if (eq system.categoria 'recurso')}}selected{{/if}}>Matéria-Prima / Recurso</option>
+            </select>
+          </div>
+          <div class="aeh-form-group"><label>Quantidade</label><input type="number" name="system.quantidade" value="{{system.quantidade}}" min="0" /></div>
+          <div class="aeh-form-group"><label>Preço (Moedas)</label><input type="number" name="system.custo" value="{{system.custo}}" min="0" /></div>
+        </div>
+      </div>
+    {{/if}}
+
+    {{#if (eq item.type 'armadilha')}}
+      <div class="aeh-panel">
+        <div class="aeh-grid-2">
+          <div class="aeh-form-group">
+            <label>Efeito Principal</label>
+            <select name="system.efeito">
+              {{#each efeitosArmadilha}}
+                <option value="{{@key}}" {{#if (eq ../system.efeito @key)}}selected{{/if}}>{{this.label}}</option>
+              {{/each}}
+            </select>
+          </div>
+          <div class="aeh-form-group"><label>Bônus de Poder</label><input type="number" name="system.bonusPoder" value="{{system.bonusPoder}}" min="0" /></div>
+        </div>
+      </div>
+    {{/if}}
+
+    <div class="aeh-panel">
+      <div class="aeh-form-group">
+        <label>Descrição</label>
+        <textarea name="system.descricao" rows="5">{{system.descricao}}</textarea>
+      </div>
+    </div>
+  </section>
+</div>

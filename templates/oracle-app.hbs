@@ -1,0 +1,285 @@
+<div class="aeh-oracle-container">
+  <div class="aeh-oracle-top">
+    <label><i class="fas fa-user-shield"></i> Aventureiro:</label>
+    <select name="selectedActorId">
+      <option value="">— Nenhum Personagem Selecionado —</option>
+      {{#each personagens}}
+        <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.name}}</option>
+      {{/each}}
+    </select>
+  </div>
+
+  <nav class="aeh-tabs">
+    <button type="button" class="aeh-tab-btn {{#if (eq activeTab 'cenario')}}active{{/if}}" data-action="changeTab" data-tab="cenario">
+      <i class="fas fa-eye"></i> Oráculo &amp; Tabelas
+    </button>
+    <button type="button" class="aeh-tab-btn {{#if (eq activeTab 'personagens')}}active{{/if}}" data-action="changeTab" data-tab="personagens">
+      <i class="fas fa-comments"></i> Interação Social
+    </button>
+    <button type="button" class="aeh-tab-btn {{#if (eq activeTab 'aventuras')}}active{{/if}}" data-action="changeTab" data-tab="aventuras">
+      <i class="fas fa-dungeon"></i> Viagens &amp; Aventuras
+    </button>
+    <button type="button" class="aeh-tab-btn {{#if (eq activeTab 'exercito')}}active{{/if}}" data-action="changeTab" data-tab="exercito">
+      <i class="fas fa-chess-rook"></i> Combate em Massa
+    </button>
+  </nav>
+
+  <section class="aeh-oracle-content">
+    <!-- ABA 1: ORÁCULO & TABELAS RÁPIDAS -->
+    {{#if (eq activeTab 'cenario')}}
+      <div class="aeh-panel">
+        <h3><i class="fas fa-question-circle"></i> Interação com o Cenário (Tabela 15 — 1D10)</h3>
+        <div class="aeh-form-group">
+          <label>Pergunta ao Oráculo</label>
+          <input type="text" name="oraculoPergunta" placeholder="Ex: A porta da torre está destrancada?" />
+        </div>
+        <div class="aeh-form-group">
+          <label>Proposta Oposta (1–5 vs 6–0)</label>
+          <select name="oraculoProposta">
+            {{#each oraculoTabela}}
+              <option value="{{this.key}}">{{this.label}} ({{this.baixo}} vs {{this.alto}})</option>
+            {{/each}}
+            <option value="custom">Proposta Personalizada</option>
+          </select>
+        </div>
+        <div class="aeh-grid-2">
+          <div class="aeh-form-group"><label>Personalizada (1–5)</label><input type="text" name="customBaixo" placeholder="Não / Negativo" /></div>
+          <div class="aeh-form-group"><label>Personalizada (6–0)</label><input type="text" name="customAlto" placeholder="Sim / Positivo" /></div>
+        </div>
+        <button type="button" class="aeh-btn aeh-btn-primary" data-action="rolarOraculoCenario" style="margin-top:6px;">
+          <i class="fas fa-dice-d10"></i> Consultar Oráculo (1D10)
+        </button>
+      </div>
+
+      <div class="aeh-panel">
+        <h3><i class="fas fa-scroll"></i> Tabelas Rápidas da Era Hiboriana</h3>
+        <div class="aeh-actions-grid">
+          <button type="button" class="aeh-btn aeh-btn-sm" data-action="rolarSentidos"><i class="fas fa-hand-sparkles"></i> Sentidos (Tab. 16)</button>
+          <button type="button" class="aeh-btn aeh-btn-sm" data-action="rolarBancoPalavras"><i class="fas fa-font"></i> Banco de Palavras (Tab. 17)</button>
+          <button type="button" class="aeh-btn aeh-btn-sm" data-action="rolarPersonagemImportante"><i class="fas fa-user-tag"></i> Personagem Importante (Tab. 19)</button>
+          <button type="button" class="aeh-btn aeh-btn-sm" data-action="rolarFraseConan"><i class="fas fa-quote-left"></i> Frase de Conan (Tab. 14)</button>
+        </div>
+      </div>
+
+      <div class="aeh-panel">
+        <h3><i class="fas fa-tachometer-alt"></i> Medidor 1D10</h3>
+        <div class="aeh-inline-input">
+          <input type="text" name="medidorQuestao" placeholder="Ex: Quantos guardas vigiam o portão?" style="flex:1;" />
+          <button type="button" class="aeh-btn aeh-btn-sm" data-action="rolarMedidorD10">Rolar 1D10</button>
+        </div>
+      </div>
+    {{/if}}
+
+    <!-- ABA 2: INTERAÇÃO COM PERSONAGENS -->
+    {{#if (eq activeTab 'personagens')}}
+      <div class="aeh-panel">
+        <h3><i class="fas fa-comments"></i> Interação com Personagens do Cenário</h3>
+        <p class="aeh-hint">Teste de <strong>Espírito (Manipulação)</strong> contra o Perigo do alvo. Sucesso reduz a Postura em <strong>Espírito + Bônus de Poder</strong>.</p>
+        <div class="aeh-form-group"><label>Nome do Alvo</label><input type="text" name="nomeAlvo" value="{{nomeAlvo}}" /></div>
+        <div class="aeh-grid-2">
+          <div class="aeh-form-group"><label>Perigo do Alvo</label><input type="number" name="perigoAlvo" value="{{perigoAlvo}}" min="0" max="15" /></div>
+          <div class="aeh-form-group"><label>Postura Atual do Alvo</label><input type="number" name="posturaAlvo" value="{{posturaAlvo}}" min="0" /></div>
+        </div>
+        <div class="aeh-form-group">
+          <label>Vantagem / Desvantagem</label>
+          <select name="modoDadosSocial">
+            <option value="normal">Normal (1D10)</option>
+            <option value="vantagem">Vantagem (Alma Iluminada / Ameaçador / Golpista / Boa Vida)</option>
+            <option value="desvantagem">Desvantagem (2D10 Menor)</option>
+          </select>
+        </div>
+        <label class="aeh-checkbox"><input type="checkbox" name="bonusHonrado" /> <span>Qualidade <strong>Honrado (+2)</strong></span></label>
+        <button type="button" class="aeh-btn aeh-btn-primary" data-action="rolarInteracaoPersonagem" style="margin-top:6px;">
+          <i class="fas fa-comments"></i> Rolar Espírito (Manipulação)
+        </button>
+      </div>
+    {{/if}}
+
+    <!-- ABA 3: VIAGENS, AVENTURAS, MASMORRAS & TESOUROS -->
+    {{#if (eq activeTab 'aventuras')}}
+      <div class="aeh-panel">
+        <div class="aeh-panel-header">
+          <h3><i class="fas fa-route"></i> Viagem pelo Mundo Hiboriano (pág. 99)</h3>
+          <button type="button" class="aeh-btn aeh-btn-xs" data-action="rolarTerritorio"><i class="fas fa-compass"></i> Sortear Território (Tab. 18)</button>
+        </div>
+        <div class="aeh-form-group">
+          <label>Nação / Destino</label>
+          <select name="destinoNacao">
+            {{#each nacoes}}
+              <option value="{{this.nome}}">{{this.nome}} ({{this.regiao}}) — {{this.descricao}}</option>
+            {{/each}}
+          </select>
+        </div>
+        <div class="aeh-grid-3" style="margin-top:6px;">
+          <button type="button" class="aeh-btn aeh-btn-xs" data-action="viajarNacao" data-ritmo="lenta">Marcha Lenta (Normal)</button>
+          <button type="button" class="aeh-btn aeh-btn-xs" data-action="viajarNacao" data-ritmo="rapida">Marcha Rápida (+1 Fome)</button>
+          <button type="button" class="aeh-btn aeh-btn-xs aeh-btn-primary" data-action="viajarNacao" data-ritmo="forcada">Marcha Forçada (-5 Saúde, +1 Fome)</button>
+        </div>
+      </div>
+
+      <div class="aeh-panel">
+        <div class="aeh-panel-header">
+          <h3><i class="fas fa-dungeon"></i> Gerador de Aventuras, Masmorras &amp; Tesouros</h3>
+          <button type="button" class="aeh-btn aeh-btn-xs aeh-btn-gold" data-action="rolarTesouro"><i class="fas fa-gem"></i> Tesouro (Tab. 13)</button>
+        </div>
+
+        <div class="aeh-grid-2">
+          <div class="aeh-form-group">
+            <label>Localidade (Tabela 12-B)</label>
+            <select name="aventuraLocalidade">
+              {{#each localidadesAventura}}
+                <option value="{{@key}}">{{this.label}}</option>
+              {{/each}}
+            </select>
+          </div>
+          <div class="aeh-form-group">
+            <label>Ameaça (Tabela 12-D)</label>
+            <select name="aventuraAmeaca">
+              {{#each ameacasAventura}}
+                <option value="{{this}}">{{this}}</option>
+              {{/each}}
+            </select>
+          </div>
+        </div>
+
+        <div class="aeh-grid-2" style="margin-top:6px;">
+          <button type="button" class="aeh-btn aeh-btn-sm aeh-btn-primary" data-action="gerarAventuraEnredo">
+            <i class="fas fa-scroll"></i> Sortear Novo Enredo (Tab. 12-A)
+          </button>
+          <button type="button" class="aeh-btn aeh-btn-sm aeh-btn-dark" data-action="rolarLocalDesafioAventura">
+            <i class="fas fa-door-open"></i> Sortear Local + Desafio (12-B/C/D)
+          </button>
+        </div>
+
+        {{#if actor}}
+          <div class="aeh-dom-summary-bar" style="margin-top:8px;">
+            <span><strong>Aventura de {{actor.name}}:</strong> Locais {{actor.system.aventura.locaisVisitados}}/5</span>
+            <div class="aeh-inline-input">
+              <button type="button" class="aeh-btn aeh-btn-xs" data-action="visitarLocalAventura">+1 Local</button>
+              <button type="button" class="aeh-btn aeh-btn-xs aeh-btn-primary" data-action="vencerAreaAventura">Local Vencido (+1 XP)</button>
+            </div>
+          </div>
+        {{/if}}
+      </div>
+
+      <div class="aeh-panel">
+        <h3><i class="fas fa-dice"></i> Eventos Territoriais &amp; RollTables do Mundo</h3>
+        <div class="aeh-grid-2">
+          <div class="aeh-form-group">
+            <label>Dado da Tabela do Livro</label>
+            <select name="dadoTabelaEvento">
+              <option value="2d10-par">2D10 (Coluna + Linha — Tabelas do Livro)</option>
+              <option value="1d10">1D10 (Tabela Simples)</option>
+              <option value="2d10">2D10 (Soma)</option>
+            </select>
+          </div>
+          <div class="aeh-form-group">
+            <label>RollTable do Mundo (Opcional)</label>
+            <select name="rollTableId">
+              <option value="">— Rolar apenas dados —</option>
+              {{#each rollTables}}<option value="{{this.id}}">{{this.name}}</option>{{/each}}
+            </select>
+          </div>
+        </div>
+        <div class="aeh-grid-2" style="margin-top:6px;">
+          <button type="button" class="aeh-btn aeh-btn-sm" data-action="rolarTabelaEvento" data-tipo="Evento na Cidade">Evento na Cidade</button>
+          <button type="button" class="aeh-btn aeh-btn-sm" data-action="rolarTabelaEvento" data-tipo="Evento no Ermo">Evento no Ermo</button>
+        </div>
+      </div>
+
+      <div class="aeh-panel">
+        <h3><i class="fas fa-cloud-sun-rain"></i> Tabela 11 — Perigo de Sobrevivência por Terreno</h3>
+        <table class="aeh-table">
+          <thead><tr><th>Terreno</th><th>Abrigo</th><th>Comida</th><th>Água</th></tr></thead>
+          <tbody>
+            {{#each sobrevivenciaTerreno}}
+              <tr><td>{{this.terreno}}</td><td>{{this.abrigo}}</td><td>{{this.comida}}</td><td>{{this.agua}}</td></tr>
+            {{/each}}
+          </tbody>
+        </table>
+      </div>
+    {{/if}}
+
+    <!-- ABA 4: TROPAS E COMBATE EM MASSA (TABELAS 8, 9 E 10 + SENHOR DA GUERRA) -->
+    {{#if (eq activeTab 'exercito')}}
+      <div class="aeh-panel">
+        <div class="aeh-panel-header">
+          <h3><i class="fas fa-chess-rook"></i> Tropas &amp; Combate em Massa (Tabelas 8, 9 e 10)</h3>
+          {{#if dominios.length}}
+            <div class="aeh-inline-input">
+              <label style="font-size:0.72rem;">Carregar Domínio:</label>
+              <select name="selectedDominioId" style="width:170px;">
+                <option value="">— Manual —</option>
+                {{#each dominios}}
+                  <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.name}}</option>
+                {{/each}}
+              </select>
+            </div>
+          {{/if}}
+        </div>
+
+        <div class="aeh-grid-2">
+          <!-- TROPA ALIADA -->
+          <div class="aeh-army-col">
+            <h4>Tropa 1 (Aliada)</h4>
+            <div class="aeh-form-group"><label>Nome</label><input type="text" name="aliadoNome" value="{{aliadoNomeDefault}}" /></div>
+            <div class="aeh-form-group"><label>Poder dos Personagens</label><input type="number" name="aliadoPoderPersonagens" value="{{#if actor}}{{actor.system.poderCombateMassa}}{{else}}0{{/if}}" min="0" /></div>
+            <div class="aeh-form-group">
+              <label>Fortificação / Veículo</label>
+              <select name="aliadoFortificacao">
+                {{#each fortificacoesVeiculos}}
+                  <option value="{{this.key}}" {{#if (eq ../aliadoFortDefault this.key)}}selected{{/if}}>{{this.nome}} (Poder {{this.poder}} | Guarn. {{this.guarnicao}})</option>
+                {{/each}}
+              </select>
+            </div>
+            <label class="aeh-checkbox"><input type="checkbox" name="aliadoPalicada" {{#if aliadoPalicadaDefault}}checked{{/if}} /> <span>Paliçada (+50% Fort.)</span></label>
+            <label class="aeh-checkbox"><input type="checkbox" name="aliadoTerreno" /> <span>Terreno Vantajoso (x1,5)</span></label>
+            <label class="aeh-checkbox"><input type="checkbox" name="aliadoSenhorGuerra" {{#if aliadoSenhorGuerra}}checked{{/if}} /> <span><strong>Senhor da Guerra</strong> (x1,5 ou x2,0 c/ Terreno)</span></label>
+            <label class="aeh-checkbox"><input type="checkbox" name="aliadoMoral" /> <span>Moral Elevada (x1,5)</span></label>
+            <hr class="aeh-hr" />
+            <div class="aeh-units-list">
+              {{#each unidadesExercito}}
+                <div class="aeh-unit-row">
+                  <span>{{this.nome}} ({{this.poder}})</span>
+                  <input type="number" name="aliado_unit_{{this.key}}" value="{{this.qtdAliado}}" min="0" />
+                </div>
+              {{/each}}
+            </div>
+          </div>
+
+          <!-- TROPA INIMIGA -->
+          <div class="aeh-army-col">
+            <h4>Tropa 2 (Inimiga)</h4>
+            <div class="aeh-form-group"><label>Nome</label><input type="text" name="inimigoNome" value="Exército Inimigo" /></div>
+            <div class="aeh-form-group"><label>Poder dos Personagens</label><input type="number" name="inimigoPoderPersonagens" value="0" min="0" /></div>
+            <div class="aeh-form-group">
+              <label>Fortificação / Veículo</label>
+              <select name="inimigoFortificacao">
+                {{#each fortificacoesVeiculos}}
+                  <option value="{{this.key}}">{{this.nome}} (Poder {{this.poder}} | Guarn. {{this.guarnicao}})</option>
+                {{/each}}
+              </select>
+            </div>
+            <label class="aeh-checkbox"><input type="checkbox" name="inimigoPalicada" /> <span>Paliçada (+50% Fort.)</span></label>
+            <label class="aeh-checkbox"><input type="checkbox" name="inimigoTerreno" /> <span>Terreno Vantajoso (x1,5)</span></label>
+            <label class="aeh-checkbox"><input type="checkbox" name="inimigoSenhorGuerra" /> <span><strong>Senhor da Guerra</strong> (x1,5 ou x2,0 c/ Terreno)</span></label>
+            <label class="aeh-checkbox"><input type="checkbox" name="inimigoMoral" /> <span>Moral Elevada (x1,5)</span></label>
+            <hr class="aeh-hr" />
+            <div class="aeh-units-list">
+              {{#each unidadesExercito}}
+                <div class="aeh-unit-row">
+                  <span>{{this.nome}} ({{this.poder}})</span>
+                  <input type="number" name="inimigo_unit_{{this.key}}" value="0" min="0" />
+                </div>
+              {{/each}}
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="aeh-btn aeh-btn-primary" data-action="calcularCombateMassa" style="margin-top:8px;">
+          <i class="fas fa-calculator"></i> Resolver Conflito, Duração e Perdas (Tabela 10)
+        </button>
+      </div>
+    {{/if}}
+  </section>
+</div>
