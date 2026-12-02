@@ -1,0 +1,124 @@
+<div class="aeh-sheet-container aeh-animal-sheet">
+  <!-- BLOCO DE COMPANHEIRO ANIMAL (RELACIONADO AO BLOCO DE ADVERSÁRIOS — PÁG. 226) -->
+  <div class="aeh-adv-statblock aeh-animal-statblock">
+    <header class="aeh-adv-topbar aeh-animal-topbar">
+      <img class="aeh-adv-img" src="{{actor.img}}" alt="{{actor.name}}" data-action="editImage" data-edit="img" title="Alterar imagem do companheiro" />
+      <div class="aeh-animal-title-wrap">
+        <span class="aeh-animal-subtitle"><i class="fas fa-paw"></i> COMPANHEIRO ANIMAL</span>
+        <input type="text" class="aeh-adv-name" name="name" value="{{actor.name}}" placeholder="NOME DO ANIMAL" />
+      </div>
+      <div class="aeh-adv-badge-group">
+        <span class="aeh-badge aeh-badge-gold">Porte {{system.porteLabel}}</span>
+      </div>
+    </header>
+
+    <!-- FAIXA CARMESIM DE RESERVAS: SAÚDE | POSTURA | VONTADE -->
+    <div class="aeh-adv-stats-bar">
+      <div class="aeh-adv-stat {{#if system.derrotadoSaude}}zerado{{/if}}">
+        <span class="lbl">SAÚDE:</span>
+        <input type="number" name="system.saude.value" value="{{system.saude.value}}" min="0" />
+        <span>/</span>
+        <input type="number" name="system.saude.max" value="{{system.saude.max}}" min="0" />
+      </div>
+      <div class="aeh-adv-stat {{#if system.derrotadoPostura}}zerado{{/if}}">
+        <span class="lbl">POSTURA:</span>
+        <input type="number" name="system.postura.value" value="{{system.postura.value}}" min="0" />
+        <span>/</span>
+        <input type="number" name="system.postura.max" value="{{system.postura.max}}" min="0" />
+      </div>
+      <div class="aeh-adv-stat {{#if system.derrotadoVontade}}zerado{{/if}}">
+        <span class="lbl">VONTADE:</span>
+        <input type="number" name="system.vontade.value" value="{{system.vontade.value}}" min="0" />
+        <span>/</span>
+        <input type="number" name="system.vontade.max" value="{{system.vontade.max}}" min="0" />
+      </div>
+    </div>
+
+    <!-- BARRA DE VÍNCULO E AÇÕES DO COMPANHEIRO -->
+    <div class="aeh-adv-crimson-body">
+      <div class="aeh-adv-quick-row">
+        <div class="aeh-adv-inline-field" style="flex:1.4;">
+          <label>Personagem Dono (Vínculo)</label>
+          <div class="aeh-inline-input">
+            <select name="system.donoId" style="flex:1;">
+              <option value="">— Sem Dono Vinculado —</option>
+              {{#each personagens}}
+                <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.name}}</option>
+              {{/each}}
+            </select>
+            {{#if dono}}
+              <button type="button" class="aeh-icon-btn" data-action="abrirDono" title="Abrir ficha de {{dono.name}}">
+                <i class="fas fa-user-shield"></i>
+              </button>
+            {{/if}}
+          </div>
+        </div>
+
+        <div class="aeh-adv-inline-field" style="max-width:165px;">
+          <label>Porte (Pág. 226)</label>
+          <div class="aeh-inline-input">
+            <select name="system.porte" style="flex:1;">
+              {{#each portesAnimal}}
+                <option value="{{@key}}" {{#if (eq ../system.porte @key)}}selected{{/if}}>{{this.label}} (S {{this.saude}} / D {{this.dano}})</option>
+              {{/each}}
+            </select>
+            <button type="button" class="aeh-icon-btn" data-action="aplicarPorte" title="Aplicar Saúde, Postura, Vontade e Dano padrão deste Porte">
+              <i class="fas fa-sync-alt"></i>
+            </button>
+          </div>
+        </div>
+
+        <button type="button" class="aeh-btn aeh-btn-gold" data-action="atacarAnimal">
+          <i class="fas fa-paw"></i> Ação / Ataque
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DETALHES DO COMPANHEIRO NO PERGAMINHO -->
+  <section class="aeh-sheet-body">
+    <div class="aeh-panel">
+      <div class="aeh-panel-header">
+        <h3><i class="fas fa-horse"></i> Características &amp; Cuidados</h3>
+        <div class="aeh-header-tools">
+          <button type="button" class="aeh-btn aeh-btn-xs" data-action="alimentarAnimal" title="Alimentar com Ração para Animais (-1 Fome)">
+            <i class="fas fa-apple-alt"></i> Alimentar
+          </button>
+          <button type="button" class="aeh-btn aeh-btn-xs" data-action="descansarAnimal" title="Descanso (+1 Saúde, Postura e Vontade)">
+            <i class="fas fa-moon"></i> Descansar (+1)
+          </button>
+        </div>
+      </div>
+
+      <div class="aeh-grid-3">
+        <div class="aeh-form-group">
+          <label>Espécie / Tipo</label>
+          <input type="text" name="system.especie" value="{{system.especie}}" placeholder="Ex: Cavalo de Guerra, Cão de Caça..." />
+        </div>
+        <div class="aeh-form-group">
+          <label>Dano de Ataque</label>
+          <input type="number" name="system.danoAtaque" value="{{system.danoAtaque}}" min="0" />
+        </div>
+        <div class="aeh-form-group">
+          <label>Marcadores de Fome</label>
+          <input type="number" name="system.fome.value" value="{{system.fome.value}}" min="0" />
+        </div>
+      </div>
+
+      <div class="aeh-form-group" style="margin-top:8px;">
+        <label>Habilidades (Mobilidade, Faro, Carga...)</label>
+        <textarea name="system.habilidades" rows="2">{{system.habilidades}}</textarea>
+      </div>
+
+      <div class="aeh-form-group" style="margin-top:8px;">
+        <label>Ataque / Reação Natural</label>
+        <textarea name="system.ataqueTexto" rows="2">{{system.ataqueTexto}}</textarea>
+      </div>
+
+      <div class="aeh-form-group" style="margin-top:8px;">
+        <label>Notas, Alforges &amp; Descrição</label>
+        <textarea name="system.descricao" rows="3" placeholder="Itens nos alforges (até 10), temperamento, marcas...">{{system.descricao}}</textarea>
+      </div>
+    </div>
+  </section>
+</div>

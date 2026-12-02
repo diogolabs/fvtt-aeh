@@ -164,6 +164,44 @@ export class DominioDataModel extends TypeDataModel {
 }
 
 /**
+ * Modelo de dados do Companheiro Animal (relacionado aos Animais do capítulo Adversários, vinculado a um Personagem)
+ */
+export class AnimalDataModel extends TypeDataModel {
+  static defineSchema() {
+    return {
+      donoId: new fields.StringField({ initial: "" }),
+      itemOrigemId: new fields.StringField({ initial: "" }),
+      porte: new fields.StringField({ initial: "grande" }), // pequeno | medio | grande | gigante
+      especie: new fields.StringField({ initial: "Cavalo Normal" }),
+      saude: new fields.SchemaField({
+        value: new fields.NumberField({ required: true, integer: true, initial: 10, min: 0 }),
+        max: new fields.NumberField({ required: true, integer: true, initial: 10, min: 0 })
+      }),
+      postura: new fields.SchemaField({
+        value: new fields.NumberField({ required: true, integer: true, initial: 10, min: 0 }),
+        max: new fields.NumberField({ required: true, integer: true, initial: 10, min: 0 })
+      }),
+      vontade: new fields.SchemaField({
+        value: new fields.NumberField({ required: true, integer: true, initial: 6, min: 0 }),
+        max: new fields.NumberField({ required: true, integer: true, initial: 6, min: 0 })
+      }),
+      fome: new fields.SchemaField({
+        value: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 })
+      }),
+      danoAtaque: new fields.NumberField({ required: true, integer: true, initial: 5, min: 0 }),
+      cargaAlforge: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 }),
+      ataqueTexto: new fields.StringField({
+        initial: "Realiza ataques conforme sua natureza (dano à Saúde do alvo)."
+      }),
+      habilidades: new fields.HTMLField({
+        initial: "Mobilidade: o Animal consegue se deslocar conforme sua natureza."
+      }),
+      descricao: new fields.HTMLField({ initial: "" })
+    };
+  }
+}
+
+/**
  * Perícia como Item modular independente de Atributo (+2 padrão, ou +4 com Qualidade Perito)
  */
 export class PericiaDataModel extends TypeDataModel {
@@ -259,14 +297,18 @@ export class ArmaduraDataModel extends TypeDataModel {
 }
 
 /**
- * Equipamento, Vestuário, Alimento, Animal ou Recurso
+ * Equipamento dividido em 4 categorias: item, consumivel, vestuario, animal
  */
 export class EquipamentoDataModel extends TypeDataModel {
   static defineSchema() {
     return {
-      categoria: new fields.StringField({ initial: "equipamento" }), // equipamento | vestuario | alimento | animal | veiculo | recurso
+      categoria: new fields.StringField({ initial: "item" }), // item | consumivel | vestuario | animal
       quantidade: new fields.NumberField({ required: true, integer: true, initial: 1, min: 0 }),
       custo: new fields.NumberField({ required: true, initial: 0 }),
+      equipado: new fields.BooleanField({ initial: false }), // útil para vestuário
+      efeitoConsumivel: new fields.StringField({ initial: "" }), // alimento | bebida | municao | utilidade
+      porteAnimal: new fields.StringField({ initial: "grande" }), // pequeno | medio | grande | gigante
+      linkedActorId: new fields.StringField({ initial: "" }), // ID da ficha de Companheiro Animal vinculada
       descricao: new fields.HTMLField({ initial: "" })
     };
   }

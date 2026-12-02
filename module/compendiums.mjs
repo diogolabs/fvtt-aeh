@@ -147,6 +147,60 @@ export async function ensureSystemCompendiumsPopulated() {
     );
 
     await populatePackIfEmpty(
+      "aeh.equipamentos",
+      Item,
+      AEH.EQUIPAMENTOS_PADRAO.map((eq) => ({
+        name: eq.nome,
+        type: "equipamento",
+        img: eq.categoria === "consumivel" ? "icons/svg/item-bag.svg" : "icons/svg/chest.svg",
+        system: {
+          categoria: eq.categoria || "item",
+          quantidade: 1,
+          custo: eq.custo ?? 0,
+          efeitoConsumivel: eq.efeitoConsumivel || "",
+          descricao: eq.descricao || ""
+        }
+      })),
+      "Equipamentos e Consumíveis"
+    );
+
+    await populatePackIfEmpty(
+      "aeh.vestuario",
+      Item,
+      AEH.VESTUARIO_PADRAO.map((v) => ({
+        name: v.nome,
+        type: "equipamento",
+        img: "icons/svg/cloak.svg",
+        system: {
+          categoria: "vestuario",
+          quantidade: 1,
+          custo: v.custo ?? 0,
+          equipado: true,
+          descricao: v.descricao || ""
+        }
+      })),
+      "Vestuário"
+    );
+
+    await populatePackIfEmpty(
+      "aeh.animais",
+      Item,
+      AEH.ANIMAIS_PADRAO.map((an) => ({
+        name: an.nome,
+        type: "equipamento",
+        img: "icons/svg/pawprint.svg",
+        system: {
+          categoria: "animal",
+          quantidade: 1,
+          custo: an.custo ?? 0,
+          porteAnimal: an.porte || "grande",
+          descricao: an.descricao || ""
+        }
+      })),
+      "Animais"
+    );
+
+    await populatePackIfEmpty(
       "aeh.adversarios",
       Actor,
       AEH.ADVERSARIOS_PADRAO.map((adv) => ({

@@ -2,6 +2,7 @@ import { AEH_QUALIDADES } from "./catalog/qualidades.mjs";
 import { AEH_FEITICOS } from "./catalog/feiticos.mjs";
 import { AEH_ARMAS, AEH_ARMADURAS, AEH_ARTEFATOS } from "./catalog/equipamentos.mjs";
 import { AEH_ADVERSARIOS } from "./catalog/adversarios.mjs";
+import { AEH_PORTES_ANIMAL, AEH_EQUIPAMENTOS, AEH_VESTUARIO, AEH_ANIMAIS } from "./catalog/pertences.mjs";
 
 export const AEH = {
   ATRIBUTOS: {
@@ -101,6 +102,10 @@ export const AEH = {
   ARMAS_PADRAO: AEH_ARMAS,
   ARMADURAS_PADRAO: AEH_ARMADURAS,
   ARTEFATOS_PADRAO: AEH_ARTEFATOS,
+  EQUIPAMENTOS_PADRAO: AEH_EQUIPAMENTOS,
+  VESTUARIO_PADRAO: AEH_VESTUARIO,
+  ANIMAIS_PADRAO: AEH_ANIMAIS,
+  PORTES_ANIMAL: AEH_PORTES_ANIMAL,
   ADVERSARIOS_PADRAO: AEH_ADVERSARIOS,
 
   TRADICOES_ARCANAS: [

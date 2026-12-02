@@ -52,6 +52,10 @@ export class AehPersonagemSheet extends HandlebarsApplicationMixin(ActorSheetV2)
       conjurarFeitico: AehPersonagemSheet.#onConjurarFeitico,
       togglePerito: AehPersonagemSheet.#onTogglePerito,
       createItem: AehPersonagemSheet.#onCreateItem,
+      createEquipamento: AehPersonagemSheet.#onCreateEquipamento,
+      usarConsumivel: AehPersonagemSheet.#onUsarConsumivel,
+      toggleVestirItem: AehPersonagemSheet.#onToggleVestirItem,
+      abrirFichaAnimal: AehPersonagemSheet.#onAbrirFichaAnimal,
       editItem: AehPersonagemSheet.#onEditItem,
       deleteItem: AehPersonagemSheet.#onDeleteItem,
       postItem: AehPersonagemSheet.#onPostItem,
@@ -85,6 +89,26 @@ export class AehPersonagemSheet extends HandlebarsApplicationMixin(ActorSheetV2)
     const actor = this.document;
     const sys = actor.system;
 
+    const todosEquipamentos = actor.items.filter((i) => i.type === "equipamento");
+    const consumiveis = todosEquipamentos.filter((i) => ["consumivel", "alimento"].includes(i.system.categoria));
+    const vestuario = todosEquipamentos.filter((i) => i.system.categoria === "vestuario");
+    const animais = todosEquipamentos
+      .filter((i) => i.system.categoria === "animal")
+      .map((i) => {
+        const linkedActor = i.system.linkedActorId ? game.actors?.get(i.system.linkedActorId) ?? null : null;
+        return {
+          item: i,
+          id: i.id,
+          name: i.name,
+          system: i.system,
+          porteLabel: AEH.PORTES_ANIMAL[i.system.porteAnimal]?.label || "Grande",
+          linkedActor
+        };
+      });
+    const itensGerais = todosEquipamentos.filter(
+      (i) => !["consumivel", "alimento", "vestuario", "animal"].includes(i.system.categoria)
+    );
+
     return {
       ...context,
       actor,
@@ -99,7 +123,10 @@ export class AehPersonagemSheet extends HandlebarsApplicationMixin(ActorSheetV2)
       feiticos: actor.items.filter((i) => i.type === "feitico"),
       armas: actor.items.filter((i) => i.type === "arma"),
       armaduras: actor.items.filter((i) => i.type === "armadura"),
-      equipamentos: actor.items.filter((i) => i.type === "equipamento"),
+      itensGerais,
+      consumiveis,
+      vestuario,
+      animais,
       artefatos: actor.items.filter((i) => i.type === "artefato"),
       armadilhas: actor.items.filter((i) => i.type === "armadilha"),
       metas: actor.items.filter((i) => i.type === "meta")
@@ -267,6 +294,83 @@ export class AehPersonagemSheet extends HandlebarsApplicationMixin(ActorSheetV2)
     };
     const item = await Item.create({ name: nomes[type] || "Novo Item", type }, { parent: this.document });
     item?.sheet?.render({ force: true });
+  }
+
+  static async #onCreateEquipamento(event, target) {
+    const categoria = target.dataset.categoria || "item";
+    const nomes = {
+      item: "Novo Item",
+      consumivel: "Novo Consumível",
+      vestuario: "Nova Vestimenta",
+      animal: "Novo Companheiro Animal"
+    };
+    const imgs = {
+      item: "icons/svg/chest.svg",
+      consumivel: "icons/svg/item-bag.svg",
+      vestuario: "icons/svg/cloak.svg",
+      animal: "icons/svg/pawprint.svg"
+    };
+    const item = await Item.create(
+      {
+        name: nomes[categoria] || "Novo Pertence",
+        type: "equipamento",
+        img: imgs[categoria] || "icons/svg/chest.svg",
+        system: {
+          categoria,
+          equipado: categoria === "vestuario",
+          porteAnimal: "grande"
+        }
+      },
+      { parent: this.document }
+    );
+    item?.sheet?.render({ force: true });
+  }
+
+  static async #onUsarConsumivel(event, target) {
+    const item = this.document.items.get(target.dataset.itemId);
+    if (!item) return;
+    const qtd = Number(item.system.quantidade || 0);
+    if (qtd <= 0) {
+      ui.notifications.warn(`${item.name} está esgotado (quantidade 0).`);
+      return;
+    }
+    await item.update({ "system.quantidade": qtd - 1 });
+
+    let extra = "";
+    if (item.system.efeitoConsumivel === "alimento") {
+      const fomeAtual = Number(this.document.system.fome?.value || 0);
+      if (fomeAtual > 0) {
+        await this.document.update({ "system.fome.value": fomeAtual - 1 });
+        extra = ` Removeu 1 marcador de Fome (${fomeAtual} &rarr; <strong>${fomeAtual - 1}</strong>).`;
+      } else {
+        extra = " Alimentou-se para o dia.";
+      }
+    }
+
+    await ChatMessage.create({
+      author: game.user.id,
+      speaker: ChatMessage.getSpeaker({ actor: this.document }),
+      content: `<div class="aeh-chat-card"><header class="aeh-card-header"><h3>Consumível Usado — ${foundry.utils.escapeHTML(item.name)}</h3></header><div class="aeh-card-effect"><strong>${foundry.utils.escapeHTML(this.document.name)}</strong> utilizou 1 unidade de <strong>${foundry.utils.escapeHTML(item.name)}</strong> (Restante: ${qtd - 1}).${extra}</div></div>`
+    });
+  }
+
+  static async #onToggleVestirItem(event, target) {
+    const item = this.document.items.get(target.dataset.itemId);
+    if (item) await item.update({ "system.equipado": !item.system.equipado });
+  }
+
+  static async #onAbrirFichaAnimal(event, target) {
+    const item = this.document.items.get(target.dataset.itemId);
+    if (!item) return;
+    let animalActor = item.system.linkedActorId ? game.actors?.get(item.system.linkedActorId) : null;
+    if (!animalActor) {
+      if (!game.user?.can?.("ACTOR_CREATE") && !game.user?.isGM) {
+        ui.notifications.warn("Peça ao Cronista/GM para gerar a ficha deste Companheiro Animal (ou habilite a permissão Criar Atores).");
+        return;
+      }
+      animalActor = await game.aeh?.criarCompanheiroAnimalParaItem?.(this.document, item, game.user.id);
+    }
+    animalActor?.sheet?.render({ force: true });
   }
 
   static async #onEditItem(event, target) {
@@ -726,5 +830,88 @@ export class AehDominioSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   static async #onEnviarParaCombateMassa() {
     return new AehOracleApp({ tab: "exercito", dominioId: this.document.id }).render({ force: true });
+  }
+}
+
+/**
+ * Ficha de Companheiro Animal — Relacionada à ficha dos Adversários (Animais, pág. 226),
+ * com vínculo ao Personagem dono e controle completo pelo jogador.
+ */
+export class AehAnimalSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
+  static DEFAULT_OPTIONS = {
+    classes: ["aeh", "themed", "theme-light", "sheet", "actor", "animal"],
+    position: { width: 580, height: 560 },
+    window: { resizable: true },
+    form: { submitOnChange: true, closeOnSubmit: false },
+    actions: {
+      editImage: AehAnimalSheet.#onEditImage,
+      abrirDono: AehAnimalSheet.#onAbrirDono,
+      aplicarPorte: AehAnimalSheet.#onAplicarPorte,
+      atacarAnimal: AehAnimalSheet.#onAtacarAnimal,
+      descansarAnimal: AehAnimalSheet.#onDescansarAnimal,
+      alimentarAnimal: AehAnimalSheet.#onAlimentarAnimal
+    }
+  };
+
+  static PARTS = {
+    form: {
+      template: "systems/aeh/templates/actor-animal-sheet.hbs",
+      scrollable: [".aeh-sheet-body"]
+    }
+  };
+
+  async _prepareContext(options) {
+    const context = await super._prepareContext(options);
+    const sys = this.document.system;
+    const personagens = (game.actors ?? [])
+      .filter((a) => a.type === "personagem")
+      .map((a) => ({ id: a.id, name: a.name, selected: a.id === sys.donoId }));
+
+    return {
+      ...context,
+      actor: this.document,
+      system: sys,
+      dono: sys.donoActor,
+      personagens,
+      portesAnimal: AEH.PORTES_ANIMAL
+    };
+  }
+
+  _onRender(context, options) {
+    super._onRender(context, options);
+    game.aeh?.applyHiborianThemeToElement?.(this.element);
+  }
+
+  static async #onEditImage(event, target) {
+    return openImagePicker(this.document, target.dataset.edit || "img");
+  }
+
+  static async #onAbrirDono() {
+    this.document.system.donoActor?.sheet?.render({ force: true });
+  }
+
+  static async #onAplicarPorte() {
+    const porte = this.element.querySelector('[name="system.porte"]')?.value || this.document.system.porte || "grande";
+    await this.document.aplicarPorteAnimal(porte);
+    ui.notifications.info(`Estatísticas do porte "${AEH.PORTES_ANIMAL[porte]?.label || porte}" aplicadas a ${this.document.name}.`);
+  }
+
+  static async #onAtacarAnimal() {
+    return this.document.publicarAcaoAnimal();
+  }
+
+  static async #onDescansarAnimal() {
+    return this.document.descansarAnimal(false);
+  }
+
+  static async #onAlimentarAnimal() {
+    const fomeAtual = Number(this.document.system.fome?.value || 0);
+    const novaFome = Math.max(0, fomeAtual - 1);
+    await this.document.update({ "system.fome.value": novaFome });
+    await ChatMessage.create({
+      author: game.user.id,
+      speaker: ChatMessage.getSpeaker({ actor: this.document }),
+      content: `<div class="aeh-chat-card"><header class="aeh-card-header"><h3><i class="fas fa-paw"></i> ${foundry.utils.escapeHTML(this.document.name)} Alimentado</h3></header><div class="aeh-card-effect">Consumiu Ração para Animais. Fome atual: <strong>${novaFome}</strong>.</div></div>`
+    });
   }
 }

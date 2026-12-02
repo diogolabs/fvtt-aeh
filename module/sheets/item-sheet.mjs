@@ -42,7 +42,8 @@ export class AehItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       system: this.document.system,
       typeLabel: ITEM_TYPE_LABELS[this.document.type] || this.document.type,
       atributos: AEH.ATRIBUTOS,
-      efeitosArmadilha: AEH.EFEITOS_ARMADILHA
+      efeitosArmadilha: AEH.EFEITOS_ARMADILHA,
+      portesAnimal: AEH.PORTES_ANIMAL
     };
   }
 

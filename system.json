@@ -2,7 +2,7 @@
   "id": "aeh",
   "title": "Aventuras na Era Hiboriana",
   "description": "Sistema de RPG Aventuras na Era Hiboriana (101 Games — baseado nos contos de Robert E. Howard) para Foundry VTT v13 e v14. Inclui fichas de Personagem (com Fome, Loucura e Feitiçaria), Adversário e Domínio de Terras, compêndios completos do livro base, Oráculo, Aventuras, Viagens e Combate em Massa.",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "compatibility": {
     "minimum": "13",
     "verified": "14",
@@ -47,6 +47,9 @@
       },
       "dominio": {
         "htmlFields": ["notas"]
+      },
+      "animal": {
+        "htmlFields": ["habilidades", "descricao"]
       }
     },
     "Item": {
@@ -140,6 +143,39 @@
       "label": "Artefatos e Alquimia (Era Hiboriana)",
       "system": "aeh",
       "path": "packs/artefatos",
+      "type": "Item",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "equipamentos",
+      "label": "Equipamentos e Consumíveis (Era Hiboriana)",
+      "system": "aeh",
+      "path": "packs/equipamentos",
+      "type": "Item",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "vestuario",
+      "label": "Vestuário (Era Hiboriana)",
+      "system": "aeh",
+      "path": "packs/vestuario",
+      "type": "Item",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "animais",
+      "label": "Animais (Era Hiboriana)",
+      "system": "aeh",
+      "path": "packs/animais",
       "type": "Item",
       "ownership": {
         "PLAYER": "OBSERVER",

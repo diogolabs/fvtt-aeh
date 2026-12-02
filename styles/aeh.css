@@ -1151,6 +1151,30 @@ button.aeh-mini-tag {
   color: #f4dfc0 !important;
 }
 
+/* COMPANHEIRO ANIMAL (VARIAÇÃO DOURADA DO BLOCO DE ADVERSÁRIO) */
+.aeh-animal-statblock {
+  border-color: var(--aeh-gold-dark);
+}
+
+.aeh-animal-topbar {
+  background: linear-gradient(90deg, #1b140e 0%, #3d2112 65%, #1b140e 100%);
+  border-bottom: 2px solid var(--aeh-gold);
+}
+
+.aeh-animal-title-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.aeh-animal-subtitle {
+  font-family: var(--aeh-font-display);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  color: var(--aeh-gold-bright);
+  font-weight: 700;
+}
+
 /* ==========================================================================
    REGISTRO DOMÍNIO DE TERRAS (FIEL AO AH_FichaTerrasPB.pdf)
    ========================================================================== */

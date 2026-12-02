@@ -517,19 +517,126 @@
         </table>
       </div>
 
-      <!-- PERTENCES & DANOS DIVERSOS -->
+      <!-- EQUIPAMENTOS DIVIDIDOS EM 4 CATEGORIAS: CONSUMÍVEIS, ANIMAIS, VESTUÁRIO E ITENS -->
       <div class="aeh-grid-2">
+        <!-- 1. CONSUMÍVEIS -->
         <div class="aeh-panel">
           <div class="aeh-panel-header">
-            <h3><i class="fas fa-sack-dollar"></i> Pertences &amp; Equipamentos</h3>
-            <button type="button" class="aeh-btn aeh-btn-xs aeh-btn-primary" data-action="createItem" data-type="equipamento">+ Pertence</button>
+            <h3><i class="fas fa-flask"></i> Consumíveis ({{consumiveis.length}})</h3>
+            <div class="aeh-header-tools">
+              <button type="button" class="aeh-btn aeh-btn-xs" data-action="abrirCompendio" data-pack="equipamentos">Compêndio</button>
+              <button type="button" class="aeh-btn aeh-btn-xs aeh-btn-primary" data-action="createEquipamento" data-categoria="consumivel">+ Consumível</button>
+            </div>
+          </div>
+          <table class="aeh-table">
+            <thead>
+              <tr><th>Consumível</th><th>Qtd</th><th>Ações</th></tr>
+            </thead>
+            <tbody>
+              {{#each consumiveis}}
+                <tr>
+                  <td><strong>{{this.name}}</strong></td>
+                  <td>{{this.system.quantidade}}</td>
+                  <td class="aeh-table-actions">
+                    <button type="button" class="aeh-btn aeh-btn-xs aeh-btn-gold" data-action="usarConsumivel" data-item-id="{{this.id}}" title="Usar 1 unidade">Usar</button>
+                    <button type="button" class="aeh-icon-btn" data-action="editItem" data-item-id="{{this.id}}"><i class="fas fa-edit"></i></button>
+                    <button type="button" class="aeh-icon-btn" data-action="deleteItem" data-item-id="{{this.id}}"><i class="fas fa-trash"></i></button>
+                  </td>
+                </tr>
+              {{else}}
+                <tr><td colspan="3" class="aeh-empty">Nenhum consumível (rações, bebidas, óleo, tochas, munição).</td></tr>
+              {{/each}}
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 2. ANIMAIS (COM CRIAÇÃO AUTOMÁTICA DE FICHA DE COMPANHEIRO ANIMAL) -->
+        <div class="aeh-panel">
+          <div class="aeh-panel-header">
+            <h3><i class="fas fa-paw"></i> Animais ({{animais.length}})</h3>
+            <div class="aeh-header-tools">
+              <button type="button" class="aeh-btn aeh-btn-xs" data-action="abrirCompendio" data-pack="animais">Compêndio</button>
+              <button type="button" class="aeh-btn aeh-btn-xs aeh-btn-primary" data-action="createEquipamento" data-categoria="animal">+ Animal</button>
+            </div>
+          </div>
+          <table class="aeh-table">
+            <thead>
+              <tr><th>Companheiro</th><th>Porte / Saúde</th><th>Ações</th></tr>
+            </thead>
+            <tbody>
+              {{#each animais}}
+                <tr>
+                  <td><strong>{{this.name}}</strong></td>
+                  <td>
+                    <span class="aeh-mini-tag">{{this.porteLabel}}</span>
+                    {{#if this.linkedActor}}
+                      <span class="aeh-mini-tag tag-gold">Saúde {{this.linkedActor.system.saude.value}}/{{this.linkedActor.system.saude.max}}</span>
+                    {{/if}}
+                  </td>
+                  <td class="aeh-table-actions">
+                    <button type="button" class="aeh-btn aeh-btn-xs aeh-btn-gold" data-action="abrirFichaAnimal" data-item-id="{{this.id}}" title="{{#if this.linkedActor}}Abrir ficha do Companheiro Animal{{else}}Criar e abrir ficha de Companheiro Animal{{/if}}">
+                      <i class="fas fa-paw"></i> Ficha
+                    </button>
+                    <button type="button" class="aeh-icon-btn" data-action="editItem" data-item-id="{{this.id}}"><i class="fas fa-edit"></i></button>
+                    <button type="button" class="aeh-icon-btn" data-action="deleteItem" data-item-id="{{this.id}}"><i class="fas fa-trash"></i></button>
+                  </td>
+                </tr>
+              {{else}}
+                <tr><td colspan="3" class="aeh-empty">Adicione um Animal do Compêndio ou clique em <strong>+ Animal</strong> para ganhar automaticamente sua ficha de Companheiro Animal!</td></tr>
+              {{/each}}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="aeh-grid-2">
+        <!-- 3. VESTUÁRIO -->
+        <div class="aeh-panel">
+          <div class="aeh-panel-header">
+            <h3><i class="fas fa-tshirt"></i> Vestuário ({{vestuario.length}})</h3>
+            <div class="aeh-header-tools">
+              <button type="button" class="aeh-btn aeh-btn-xs" data-action="abrirCompendio" data-pack="vestuario">Compêndio</button>
+              <button type="button" class="aeh-btn aeh-btn-xs aeh-btn-primary" data-action="createEquipamento" data-categoria="vestuario">+ Vestuário</button>
+            </div>
+          </div>
+          <table class="aeh-table">
+            <thead>
+              <tr><th>Uso</th><th>Peça</th><th>Preço</th><th>Ações</th></tr>
+            </thead>
+            <tbody>
+              {{#each vestuario}}
+                <tr>
+                  <td><input type="checkbox" {{#if this.system.equipado}}checked{{/if}} data-action="toggleVestirItem" data-item-id="{{this.id}}" /></td>
+                  <td><strong>{{this.name}}</strong></td>
+                  <td>{{this.system.custo}} m.</td>
+                  <td class="aeh-table-actions">
+                    <button type="button" class="aeh-icon-btn" data-action="postItem" data-item-id="{{this.id}}"><i class="fas fa-comment"></i></button>
+                    <button type="button" class="aeh-icon-btn" data-action="editItem" data-item-id="{{this.id}}"><i class="fas fa-edit"></i></button>
+                    <button type="button" class="aeh-icon-btn" data-action="deleteItem" data-item-id="{{this.id}}"><i class="fas fa-trash"></i></button>
+                  </td>
+                </tr>
+              {{else}}
+                <tr><td colspan="4" class="aeh-empty">Nenhuma peça de vestuário registrada.</td></tr>
+              {{/each}}
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 4. ITENS -->
+        <div class="aeh-panel">
+          <div class="aeh-panel-header">
+            <h3><i class="fas fa-sack-dollar"></i> Itens ({{itensGerais.length}})</h3>
+            <div class="aeh-header-tools">
+              <button type="button" class="aeh-btn aeh-btn-xs" data-action="abrirCompendio" data-pack="equipamentos">Compêndio</button>
+              <button type="button" class="aeh-btn aeh-btn-xs aeh-btn-primary" data-action="createEquipamento" data-categoria="item">+ Item</button>
+            </div>
           </div>
           <table class="aeh-table">
             <thead>
               <tr><th>Item</th><th>Qtd</th><th>Preço</th><th>Ações</th></tr>
             </thead>
             <tbody>
-              {{#each equipamentos}}
+              {{#each itensGerais}}
                 <tr>
                   <td><strong>{{this.name}}</strong></td>
                   <td>{{this.system.quantidade}}</td>
@@ -541,31 +648,35 @@
                   </td>
                 </tr>
               {{else}}
-                <tr><td colspan="4" class="aeh-empty">Nenhum pertence cadastrado.</td></tr>
+                <tr><td colspan="4" class="aeh-empty">Nenhum item registrado.</td></tr>
               {{/each}}
             </tbody>
           </table>
         </div>
+      </div>
 
-        <div class="aeh-panel">
-          <h3><i class="fas fa-fire"></i> Danos Diversos (Tabela 7)</h3>
-          <div class="aeh-diverse-row">
-            <span>Queda (Altura - 3):</span>
-            <input type="number" data-field="alturaQueda" value="5" min="0" style="width:55px;" />
-            <button type="button" class="aeh-btn aeh-btn-xs" data-action="aplicarDanoDiverso" data-fonte="queda">Aplicar</button>
+      <!-- DANOS DIVERSOS & BÔNUS EXTRAS -->
+      <div class="aeh-panel">
+        <h3><i class="fas fa-fire"></i> Danos Diversos (Tabela 7) &amp; Bônus Extras de Reservas</h3>
+        <div class="aeh-grid-2">
+          <div>
+            <div class="aeh-diverse-row">
+              <span>Queda (Altura - 3):</span>
+              <input type="number" data-field="alturaQueda" value="5" min="0" style="width:55px;" />
+              <button type="button" class="aeh-btn aeh-btn-xs" data-action="aplicarDanoDiverso" data-fonte="queda">Aplicar</button>
+            </div>
+            <div class="aeh-diverse-row">
+              <span>Fogo / Ácido (3 a 10):</span>
+              <input type="number" data-field="danoFogoAcido" value="3" min="3" max="10" style="width:55px;" />
+              <button type="button" class="aeh-btn aeh-btn-xs" data-action="aplicarDanoDiverso" data-fonte="fogo">Aplicar</button>
+            </div>
+            <div class="aeh-diverse-row">
+              <span>Veneno / Explosivos (2 a 8):</span>
+              <input type="number" data-field="danoVeneno" value="2" min="2" max="8" style="width:55px;" />
+              <button type="button" class="aeh-btn aeh-btn-xs" data-action="aplicarDanoDiverso" data-fonte="veneno">Aplicar</button>
+            </div>
           </div>
-          <div class="aeh-diverse-row">
-            <span>Fogo / Ácido (3 a 10):</span>
-            <input type="number" data-field="danoFogoAcido" value="3" min="3" max="10" style="width:55px;" />
-            <button type="button" class="aeh-btn aeh-btn-xs" data-action="aplicarDanoDiverso" data-fonte="fogo">Aplicar</button>
-          </div>
-          <div class="aeh-diverse-row">
-            <span>Veneno / Explosivos (2 a 8):</span>
-            <input type="number" data-field="danoVeneno" value="2" min="2" max="8" style="width:55px;" />
-            <button type="button" class="aeh-btn aeh-btn-xs" data-action="aplicarDanoDiverso" data-fonte="veneno">Aplicar</button>
-          </div>
-          <hr class="aeh-hr" />
-          <div class="aeh-grid-3">
+          <div class="aeh-grid-3" style="align-content:center;">
             <div class="aeh-form-group"><label>+Saúde Extra</label><input type="number" name="system.saude.bonus" value="{{system.saude.bonus}}" /></div>
             <div class="aeh-form-group"><label>+Postura Extra</label><input type="number" name="system.postura.bonus" value="{{system.postura.bonus}}" /></div>
             <div class="aeh-form-group"><label>+Vontade Extra</label><input type="number" name="system.vontade.bonus" value="{{system.vontade.bonus}}" /></div>

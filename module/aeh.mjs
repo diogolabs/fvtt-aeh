@@ -3,6 +3,7 @@ import {
   PersonagemDataModel,
   AdversarioDataModel,
   DominioDataModel,
+  AnimalDataModel,
   PericiaDataModel,
   QualidadeDataModel,
   FeiticoDataModel,
@@ -15,7 +16,7 @@ import {
 } from "./data-models.mjs";
 import { AehActor } from "./documents/actor.mjs";
 import { AehItem } from "./documents/item.mjs";
-import { AehPersonagemSheet, AehAdversarioSheet, AehDominioSheet } from "./sheets/actor-sheet.mjs";
+import { AehPersonagemSheet, AehAdversarioSheet, AehDominioSheet, AehAnimalSheet } from "./sheets/actor-sheet.mjs";
 import { AehItemSheet } from "./sheets/item-sheet.mjs";
 import { AehOracleApp } from "./apps/oracle-dialog.mjs";
 import { executeAehRoll, promptAehRollDialog } from "./dice/rolls.mjs";
@@ -52,7 +53,8 @@ Hooks.once("init", () => {
   CONFIG.Actor.dataModels = {
     personagem: PersonagemDataModel,
     adversario: AdversarioDataModel,
-    dominio: DominioDataModel
+    dominio: DominioDataModel,
+    animal: AnimalDataModel
   };
 
   CONFIG.Item.dataModels = {
@@ -90,6 +92,11 @@ Hooks.once("init", () => {
       makeDefault: true,
       label: "AEH.SheetDominio"
     });
+    DocumentSheetConfig.registerSheet(Actor, "aeh", AehAnimalSheet, {
+      types: ["animal"],
+      makeDefault: true,
+      label: "AEH.SheetAnimal"
+    });
     DocumentSheetConfig.registerSheet(Item, "aeh", AehItemSheet, {
       types: ["pericia", "qualidade", "feitico", "arma", "armadura", "equipamento", "artefato", "armadilha", "meta"],
       makeDefault: true,
@@ -114,6 +121,11 @@ Hooks.once("init", () => {
       makeDefault: true,
       label: "AEH.SheetDominio"
     });
+    ActorsCollection.registerSheet("aeh", AehAnimalSheet, {
+      types: ["animal"],
+      makeDefault: true,
+      label: "AEH.SheetAnimal"
+    });
     ItemsCollection.registerSheet("aeh", AehItemSheet, {
       types: ["pericia", "qualidade", "feitico", "arma", "armadura", "equipamento", "artefato", "armadilha", "meta"],
       makeDefault: true,
@@ -129,6 +141,7 @@ Hooks.once("init", () => {
     promptAehRollDialog,
     abrirCompendioSistema,
     applyHiborianThemeToElement,
+    criarCompanheiroAnimalParaItem,
     openOracle: (options = {}) => new AehOracleApp(options).render({ force: true })
   };
 });
@@ -154,30 +167,121 @@ function refreshLinkedDominios(actorId) {
   }
 }
 
+/**
+ * Cria automaticamente uma Ficha de Companheiro Animal (Actor tipo "animal") vinculada ao Personagem
+ * com permissão OWNER para o jogador dono editar e controlar o animal e seu token.
+ */
+export async function criarCompanheiroAnimalParaItem(personagem, item, triggerUserId = null) {
+  if (!personagem || personagem.type !== "personagem" || !item) return null;
+  if (item.system?.linkedActorId && game.actors?.get(item.system.linkedActorId)) {
+    return game.actors.get(item.system.linkedActorId);
+  }
+
+  const porte = item.system?.porteAnimal || "grande";
+  const cfg = AEH.PORTES_ANIMAL[porte] ?? AEH.PORTES_ANIMAL.grande;
+  const OWNER = CONST.DOCUMENT_OWNERSHIP_LEVELS?.OWNER ?? 3;
+
+  // Herda ownership do personagem e garante OWNER ao jogador que adicionou e aos donos do personagem
+  const ownership = foundry.utils.deepClone(personagem.ownership ?? { default: 0 });
+  if (triggerUserId) ownership[triggerUserId] = OWNER;
+  for (const user of game.users ?? []) {
+    if (user.character?.id === personagem.id || personagem.testUserPermission?.(user, OWNER)) {
+      ownership[user.id] = OWNER;
+    }
+  }
+
+  const animalActor = await Actor.create({
+    name: `${item.name} (${personagem.name})`,
+    type: "animal",
+    img: item.img || "icons/svg/pawprint.svg",
+    ownership,
+    system: {
+      donoId: personagem.id,
+      itemOrigemId: item.id,
+      porte,
+      especie: item.name,
+      saude: { value: cfg.saude, max: cfg.saude },
+      postura: { value: cfg.postura, max: cfg.postura },
+      vontade: { value: cfg.vontade, max: cfg.vontade },
+      danoAtaque: cfg.dano,
+      ataqueTexto: `Realiza ataques conforme sua natureza, causando ${cfg.dano} de dano à Saúde do alvo.`,
+      habilidades: "Mobilidade: desloca-se conforme sua natureza.",
+      descricao: item.system?.descricao || ""
+    }
+  });
+
+  if (animalActor) {
+    await item.update({ "system.linkedActorId": animalActor.id });
+    ui.notifications.info(`Companheiro Animal "${animalActor.name}" criado e vinculado a ${personagem.name}!`);
+  }
+  return animalActor;
+}
+
+function shouldHandleAutoAnimalCreation(userId) {
+  const triggerUser = game.users?.get(userId);
+  const triggerCanCreate = Boolean(triggerUser?.can?.("ACTOR_CREATE"));
+  if (triggerCanCreate) {
+    return game.user?.id === userId;
+  }
+  const activeGM = game.users?.activeGM ?? game.users?.find((u) => u.isGM && u.active);
+  return Boolean(activeGM && game.user?.id === activeGM.id);
+}
+
+function refreshLinkedOwnerSheet(donoId) {
+  if (!donoId || !foundry.applications?.instances) return;
+  for (const app of foundry.applications.instances.values()) {
+    if (app?.document?.id === donoId) app.render();
+  }
+}
+
 Hooks.on("updateActor", (actor) => {
   if (actor.type === "personagem") refreshLinkedDominios(actor.id);
+  if (actor.type === "animal" && actor.system?.donoId) refreshLinkedOwnerSheet(actor.system.donoId);
 });
 
 Hooks.on("deleteActor", (actor) => {
   if (actor.type === "personagem") refreshLinkedDominios(actor.id);
+  if (actor.type === "animal" && actor.system?.donoId) refreshLinkedOwnerSheet(actor.system.donoId);
 });
 
 /**
- * Ao adicionar uma Qualidade que concede bônus em Saúde/Postura/Vontade, soma também no valor atual.
+ * 1) Ao adicionar uma Qualidade que concede bônus em Saúde/Postura/Vontade, soma também no valor atual.
+ * 2) Ao adicionar um Equipamento de categoria "animal" a um Personagem, cria automaticamente
+ *    a ficha de Companheiro Animal vinculada com ownership OWNER para o jogador!
  */
 Hooks.on("createItem", async (item, options, userId) => {
-  if (game.user?.id !== userId) return;
   const actor = item.parent;
-  if (!actor || actor.type !== "personagem" || item.type !== "qualidade") return;
+  if (!actor || actor.type !== "personagem") return;
 
-  const bS = Number(item.system?.bonusSaude || 0);
-  const bP = Number(item.system?.bonusPostura || 0);
-  const bV = Number(item.system?.bonusVontade || 0);
-  const updates = {};
-  if (bS) updates["system.saude.value"] = Number(actor.system.saude.value || 0) + bS;
-  if (bP) updates["system.postura.value"] = Number(actor.system.postura.value || 0) + bP;
-  if (bV) updates["system.vontade.value"] = Number(actor.system.vontade.value || 0) + bV;
-  if (Object.keys(updates).length > 0) await actor.update(updates);
+  if (item.type === "qualidade" && game.user?.id === userId) {
+    const bS = Number(item.system?.bonusSaude || 0);
+    const bP = Number(item.system?.bonusPostura || 0);
+    const bV = Number(item.system?.bonusVontade || 0);
+    const updates = {};
+    if (bS) updates["system.saude.value"] = Number(actor.system.saude.value || 0) + bS;
+    if (bP) updates["system.postura.value"] = Number(actor.system.postura.value || 0) + bP;
+    if (bV) updates["system.vontade.value"] = Number(actor.system.vontade.value || 0) + bV;
+    if (Object.keys(updates).length > 0) await actor.update(updates);
+  }
+
+  if (item.type === "equipamento" && item.system?.categoria === "animal" && !item.system?.linkedActorId) {
+    if (shouldHandleAutoAnimalCreation(userId)) {
+      await criarCompanheiroAnimalParaItem(actor, item, userId);
+    }
+  }
+});
+
+/**
+ * Se o jogador alterar um Equipamento já existente para categoria "animal", cria a ficha vinculada automaticamente.
+ */
+Hooks.on("updateItem", async (item, changed, options, userId) => {
+  const actor = item.parent;
+  if (!actor || actor.type !== "personagem" || item.type !== "equipamento") return;
+  if (changed?.system?.categoria === "animal" && !item.system?.linkedActorId) {
+    if (shouldHandleAutoAnimalCreation(userId)) {
+      await criarCompanheiroAnimalParaItem(actor, item, userId);
+    }
+  }
 });
 
 /**

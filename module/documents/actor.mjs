@@ -22,6 +22,8 @@ export class AehActor extends Actor {
       this._prepareAdversarioData();
     } else if (this.type === "dominio") {
       this._prepareDominioData();
+    } else if (this.type === "animal") {
+      this._prepareAnimalData();
     }
   }
 
@@ -187,6 +189,87 @@ export class AehActor extends Actor {
     if (alimentosDia > 0) producao.unshift(`${alimentosDia} Alimento(s)/dia`);
     if (ervasDia > 0) producao.push(`${ervasDia} Erva(s)/dia`);
     sys.resumoProducao = producao.length ? producao.join(" • ") : "Sem produção configurada";
+  }
+
+  _prepareAnimalData() {
+    const sys = this.system;
+    const porteObj = AEH.PORTES_ANIMAL[sys.porte] ?? AEH.PORTES_ANIMAL.grande;
+    sys.porteLabel = porteObj.label;
+    sys.donoActor = sys.donoId ? game.actors?.get(sys.donoId) ?? null : null;
+    sys.derrotadoSaude = sys.saude.value <= 0;
+    sys.derrotadoPostura = sys.postura.value <= 0;
+    sys.derrotadoVontade = sys.vontade.value <= 0;
+  }
+
+  /**
+   * Aplica as estatísticas oficiais do livro (pág. 226) ao Companheiro Animal conforme o Porte.
+   */
+  async aplicarPorteAnimal(porte) {
+    if (this.type !== "animal") return;
+    const cfg = AEH.PORTES_ANIMAL[porte] ?? AEH.PORTES_ANIMAL.grande;
+    return this.update({
+      "system.porte": porte,
+      "system.saude.value": cfg.saude,
+      "system.saude.max": cfg.saude,
+      "system.postura.value": cfg.postura,
+      "system.postura.max": cfg.postura,
+      "system.vontade.value": cfg.vontade,
+      "system.vontade.max": cfg.vontade,
+      "system.danoAtaque": cfg.dano
+    });
+  }
+
+  /**
+   * Publica uma ação ou ataque do Companheiro Animal no Chat.
+   */
+  async publicarAcaoAnimal() {
+    if (this.type !== "animal") return;
+    const sys = this.system;
+    const donoNome = sys.donoActor?.name ? ` (Companheiro de ${foundry.utils.escapeHTML(sys.donoActor.name)})` : "";
+    return ChatMessage.create({
+      author: game.user.id,
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      content: `
+        <div class="aeh-chat-card">
+          <header class="aeh-card-header">
+            <h3><i class="fas fa-paw"></i> ${foundry.utils.escapeHTML(this.name)}</h3>
+            <span class="aeh-badge aeh-badge-gold">Porte ${sys.porteLabel}</span>
+          </header>
+          <div class="aeh-adv-chat-stats">
+            <span><strong>SAÚDE:</strong> ${sys.saude.value}/${sys.saude.max}</span>
+            <span><strong>POSTURA:</strong> ${sys.postura.value}/${sys.postura.max}</span>
+            <span><strong>VONTADE:</strong> ${sys.vontade.value}/${sys.vontade.max}</span>
+          </div>
+          <div class="aeh-card-effect">
+            <strong>Companheiro Animal${donoNome}</strong><br/>
+            <strong>Ataque / Ação:</strong> ${foundry.utils.escapeHTML(sys.ataqueTexto || "Ataca conforme sua natureza.")}<br/>
+            <strong>Dano Base:</strong> ${sys.danoAtaque} ponto(s) à Saúde.
+          </div>
+          ${sys.habilidades ? `<div class="aeh-card-notes">${sys.habilidades}</div>` : ""}
+        </div>
+      `
+    });
+  }
+
+  /**
+   * Descanso para Companheiro Animal (+1 ou +2 Saúde/Postura/Vontade).
+   */
+  async descansarAnimal(comTratamento = false) {
+    if (this.type !== "animal") return;
+    const rec = comTratamento ? 2 : 1;
+    const novaSaude = Math.min(this.system.saude.max, this.system.saude.value + rec);
+    const novaPostura = Math.min(this.system.postura.max, this.system.postura.value + rec);
+    const novaVontade = Math.min(this.system.vontade.max, this.system.vontade.value + rec);
+    await this.update({
+      "system.saude.value": novaSaude,
+      "system.postura.value": novaPostura,
+      "system.vontade.value": novaVontade
+    });
+    return ChatMessage.create({
+      author: game.user.id,
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      content: `<div class="aeh-chat-card"><header class="aeh-card-header"><h3><i class="fas fa-paw"></i> Descanso — ${foundry.utils.escapeHTML(this.name)}</h3></header><div class="aeh-card-effect">Recuperou <strong>+${rec}</strong> em Saúde (${novaSaude}/${this.system.saude.max}), Postura (${novaPostura}/${this.system.postura.max}) e Vontade (${novaVontade}/${this.system.vontade.max}).</div></div>`
+    });
   }
 
   /**

@@ -177,17 +177,46 @@
           <div class="aeh-form-group">
             <label>Categoria</label>
             <select name="system.categoria">
-              <option value="equipamento" {{#if (eq system.categoria 'equipamento')}}selected{{/if}}>Equipamento</option>
+              <option value="item" {{#if (eq system.categoria 'item')}}selected{{/if}}>Item</option>
+              <option value="consumivel" {{#if (eq system.categoria 'consumivel')}}selected{{/if}}>Consumível</option>
               <option value="vestuario" {{#if (eq system.categoria 'vestuario')}}selected{{/if}}>Vestuário</option>
-              <option value="alimento" {{#if (eq system.categoria 'alimento')}}selected{{/if}}>Alimento / Bebida</option>
-              <option value="animal" {{#if (eq system.categoria 'animal')}}selected{{/if}}>Animal / Montaria</option>
-              <option value="veiculo" {{#if (eq system.categoria 'veiculo')}}selected{{/if}}>Veículo</option>
-              <option value="recurso" {{#if (eq system.categoria 'recurso')}}selected{{/if}}>Matéria-Prima / Recurso</option>
+              <option value="animal" {{#if (eq system.categoria 'animal')}}selected{{/if}}>Animal (Companheiro)</option>
             </select>
           </div>
           <div class="aeh-form-group"><label>Quantidade</label><input type="number" name="system.quantidade" value="{{system.quantidade}}" min="0" /></div>
           <div class="aeh-form-group"><label>Preço (Moedas)</label><input type="number" name="system.custo" value="{{system.custo}}" min="0" /></div>
         </div>
+
+        {{#if (eq system.categoria 'consumivel')}}
+          <div class="aeh-form-group" style="margin-top:8px;">
+            <label>Tipo de Efeito ao Usar</label>
+            <select name="system.efeitoConsumivel">
+              <option value="" {{#if (eq system.efeitoConsumivel '')}}selected{{/if}}>Geral / Utilidade</option>
+              <option value="alimento" {{#if (eq system.efeitoConsumivel 'alimento')}}selected{{/if}}>Alimento (Reduz 1 Fome ao usar)</option>
+              <option value="alimentoAnimal" {{#if (eq system.efeitoConsumivel 'alimentoAnimal')}}selected{{/if}}>Ração para Animais</option>
+              <option value="bebida" {{#if (eq system.efeitoConsumivel 'bebida')}}selected{{/if}}>Bebida Alcoólica</option>
+              <option value="municao" {{#if (eq system.efeitoConsumivel 'municao')}}selected{{/if}}>Munição (10 disparos)</option>
+            </select>
+          </div>
+        {{/if}}
+
+        {{#if (eq system.categoria 'vestuario')}}
+          <label class="aeh-checkbox" style="margin-top:8px;">
+            <input type="checkbox" name="system.equipado" {{#if system.equipado}}checked{{/if}} />
+            <span>Vestido / Equipado atualmente</span>
+          </label>
+        {{/if}}
+
+        {{#if (eq system.categoria 'animal')}}
+          <div class="aeh-form-group" style="margin-top:8px;">
+            <label>Porte do Animal (Gera Ficha de Companheiro Animal vinculada!)</label>
+            <select name="system.porteAnimal">
+              {{#each portesAnimal}}
+                <option value="{{@key}}" {{#if (eq ../system.porteAnimal @key)}}selected{{/if}}>{{this.label}} (Saúde {{this.saude}} | Postura {{this.postura}} | Vontade {{this.vontade}} | Dano {{this.dano}})</option>
+              {{/each}}
+            </select>
+          </div>
+        {{/if}}
       </div>
     {{/if}}
 

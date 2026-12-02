@@ -4,6 +4,7 @@
     "SheetPersonagem": "Crônica de Personagem (Era Hiboriana)",
     "SheetAdversario": "Ficha de Adversário (Era Hiboriana)",
     "SheetDominio": "Registro de Domínio de Terras (Era Hiboriana)",
+    "SheetAnimal": "Companheiro Animal (Era Hiboriana)",
     "SheetItem": "Ficha de Item (Era Hiboriana)",
     "Atributos": {
       "corpo": "Corpo",
@@ -24,7 +25,8 @@
     "Actor": {
       "personagem": "Personagem",
       "adversario": "Adversário",
-      "dominio": "Domínio de Terras"
+      "dominio": "Domínio de Terras",
+      "animal": "Companheiro Animal"
     },
     "Item": {
       "pericia": "Perícia",

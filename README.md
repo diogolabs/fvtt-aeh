@@ -10,7 +10,10 @@ Implementação dedicada do RPG **Aventuras na Era Hiboriana** (*101 Games*, bas
   - **Qualidades modulares** (todas as **60 Qualidades** do livro base no compêndio) com detecção automática em rolagens.
   - **Sistema completo de Feitiçaria:** conjuração integrada com cálculo de limite inicial (`Mente` ou `2× Mente`), desconto automático de **Vontade** (com suporte a *Dom Sobrenatural* e Artefatos como *Cajado Mágico* / *Anel da Serpente*), e aplicação automática de marcadores de **Fome** e **Loucura**.
   - **Combate, Armas, Armaduras, Artefatos & Alquimia:** suporte às características especiais (*Agarrar, Enredar, Retorno, Veneno, Desajeitada, Combate Corpo +1*), controle de munição (10 disparos), Danos Diversos (Tabela 7), Ofícios (Itens, Veículos, Poções, Venenos, Artefatos, Caça) e Armadilhas.
+  - **Equipamentos divididos em 4 seções:** **Consumíveis** (com botão *Usar* e remoção automática de Fome para alimentos), **Animais** (gera automaticamente uma ficha de Companheiro Animal com permissão `OWNER` para o jogador), **Vestuário** (com controle de uso) e **Itens**.
   - **Economia, Evolução & Campanha:** Moedas Iniciais (`Mente × 100`), ações hiborianas, evolução por XP (Atributo 20, Perícia 15, Qualidade 20, **Feitiço 10**), Metas, Aventuras e Passado.
+- **Ficha de Companheiro Animal (`animal`):**
+  - Baseada no bloco de Animais do capítulo *Adversários* (pág. 226 — portes Pequeno, Médio, Grande e Gigante), com vínculo ao Personagem dono, criação automática com ownership `OWNER` ao adicionar um animal no equipamento, controle de Fome, Descanso e botão de Ação/Ataque.
 - **Ficha de Adversário (`adversario`):**
   - Bloco visual idêntico ao capítulo *Adversários* do livro, com **Perigo**, **Loucura**, **Armadura Natural**, **Fraquezas** e suporte a **Reações Aleatórias (1D10)** com botões diretos de Defesa e Teste de Loucura no Chat.
 - **Registro Domínio de Terras (`dominio`):**
@@ -20,7 +23,7 @@ Implementação dedicada do RPG **Aventuras na Era Hiboriana** (*101 Games*, bas
   - Interação Social com controle de Postura do alvo.
   - **Viagens & Clima** (Marcha Lenta, Rápida e Forçada com custo automático de Fome/Saúde, Tabela 11 e Tabela 18 de Territórios), **Gerador de Aventuras/Masmorras (Tabelas 12-A a 12-D)** e **Tesouros (Tabela 13)**.
   - **Combate em Massa Completo (Tabelas 8, 9 e 10):** cálculo de Poder, Guarnição Mínima, Paliçada, Terreno, **Senhor da Guerra (`×1,5` / `×2,0`)**, Moral, **Duração (`1 ação / 50 Poder`)** e **rolagem automática de Perdas (Tabela 10)**.
-- **7 Compêndios Autopopulados** na inicialização como GM: Perícias (13), Qualidades (60), Feitiços (50), Armas (37), Armaduras & Escudos (16), Artefatos & Alquimia (26) e Adversários (30).
+- **10 Compêndios Autopopulados** na inicialização como GM: Perícias (13), Qualidades (60), Feitiços (50), Armas (37), Armaduras & Escudos (16), Artefatos & Alquimia (26), **Equipamentos & Consumíveis (42)**, **Vestuário (13)**, **Animais (12)** e Adversários (30).
 
 ## Instalação Online no Foundry VTT (Manifesto)
 
@@ -28,11 +31,11 @@ No menu **Game Systems → Install System → Manifest URL** do Foundry VTT, col
 
 - **Foundry VTT v14 (Release v14):**
   ```text
-  https://github.com/diogolabs/fvtt-aeh/releases/download/v1.1.0-v14/system.json
+  https://github.com/diogolabs/fvtt-aeh/releases/download/v1.2.0-v14/system.json
   ```
 - **Foundry VTT v13 (Release v13):**
   ```text
-  https://github.com/diogolabs/fvtt-aeh/releases/download/v1.1.0-v13/system.json
+  https://github.com/diogolabs/fvtt-aeh/releases/download/v1.2.0-v13/system.json
   ```
 - **Manifesto Universal (`main` — v13 e v14):**
   ```text
