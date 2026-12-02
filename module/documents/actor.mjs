@@ -134,11 +134,45 @@ export class AehActor extends Actor {
       poderFortificacao = Math.ceil(poderFortificacao * 1.5);
     }
 
+    // Personagens / Senhores vinculados por arrastar-e-soltar (soma automática do Poder em Combate em Massa)
+    const ids = Array.isArray(sys.personagensIds) ? sys.personagensIds : [];
+    const personagensVinculados = [];
+    let poderPersonagensVinculados = 0;
+    let temSenhorDaGuerra = false;
+
+    for (const id of ids) {
+      const p = game.actors?.get(id);
+      if (!p || p.type !== "personagem") continue;
+      const corpo = Number(p.system?.atributos?.corpo?.value ?? 3) + Number(p.system?.atributos?.corpo?.bonus ?? 0);
+      const espirito = Number(p.system?.atributos?.espirito?.value ?? 3) + Number(p.system?.atributos?.espirito?.bonus ?? 0);
+      const mente = Number(p.system?.atributos?.mente?.value ?? 3) + Number(p.system?.atributos?.mente?.bonus ?? 0);
+      const poder = corpo + espirito + mente;
+      const isSenhorDaGuerra = p.hasQualidade?.("senhorDaGuerra", "Senhor da Guerra") ?? false;
+      const isSenhorDeTerras = p.hasQualidade?.("senhorDeTerras", "Senhor de Terras") ?? false;
+      if (isSenhorDaGuerra) temSenhorDaGuerra = true;
+
+      poderPersonagensVinculados += poder;
+      personagensVinculados.push({
+        id: p.id,
+        name: p.name,
+        img: p.img,
+        corpo,
+        espirito,
+        mente,
+        poder,
+        isSenhorDaGuerra,
+        isSenhorDeTerras
+      });
+    }
+
+    sys.personagensVinculados = personagensVinculados;
+    sys.poderPersonagensVinculados = poderPersonagensVinculados;
+    sys.temSenhorDaGuerra = temSenhorDaGuerra;
     sys.totalDefensores = totalDefensores;
     sys.atendeGuarnicao = atendeGuarnicao;
     sys.poderFortificacao = poderFortificacao;
     sys.poderGuarnicoes = poderGuarnicoes;
-    sys.poderTotal = poderFortificacao + poderGuarnicoes + Number(sys.poderPersonagens || 0);
+    sys.poderTotal = poderFortificacao + poderGuarnicoes + poderPersonagensVinculados + Number(sys.poderPersonagens || 0);
 
     // Resumo de Produção Diária das melhorias
     const producao = [];

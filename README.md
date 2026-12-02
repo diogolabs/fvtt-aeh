@@ -14,7 +14,7 @@ Implementação dedicada do RPG **Aventuras na Era Hiboriana** (*101 Games*, bas
 - **Ficha de Adversário (`adversario`):**
   - Bloco visual idêntico ao capítulo *Adversários* do livro, com **Perigo**, **Loucura**, **Armadura Natural**, **Fraquezas** e suporte a **Reações Aleatórias (1D10)** com botões diretos de Defesa e Teste de Loucura no Chat.
 - **Registro Domínio de Terras (`dominio`):**
-  - Ficha fiel ao *Registro Domínio de Terras*, com Fortificações (Tabela 6-A), Paliçada (`+50%`), todas as Melhorias da Tabela 6-B (produção diária e capacidade automática), Guarnições (15 unidades com desconto automático da Guarnição Mínima), medalhão de **Poder Total** e exportação direta para a Calculadora de Combate em Massa.
+  - Ficha fiel ao *Registro Domínio de Terras*, com **arrastar e soltar fichas de Personagem** diretamente para vinculá-los como Senhores/Donos da terra (somando automaticamente o Poder de cada personagem e detectando *Senhor de Terras* / *Senhor da Guerra*), Fortificações (Tabela 6-A), Paliçada (`+50%`), todas as Melhorias da Tabela 6-B (produção diária e capacidade automática), Guarnições (15 unidades com desconto automático da Guarnição Mínima), medalhão de **Poder Total** e exportação direta para a Calculadora de Combate em Massa.
 - **Oráculo, Viagens, Aventuras & Combate em Massa (`AehOracleApp`):**
   - Interação com Cenário (Tabela 15), Medidor 1D10, **Sentidos (Tab. 16)**, **Banco de Palavras (Tab. 17)**, **Frases de Conan (Tab. 14)**, **Personagens Importantes (Tab. 19)**.
   - Interação Social com controle de Postura do alvo.
@@ -28,11 +28,11 @@ No menu **Game Systems → Install System → Manifest URL** do Foundry VTT, col
 
 - **Foundry VTT v14 (Release v14):**
   ```text
-  https://github.com/diogolabs/fvtt-aeh/releases/download/v1.0.0-v14/system.json
+  https://github.com/diogolabs/fvtt-aeh/releases/download/v1.1.0-v14/system.json
   ```
 - **Foundry VTT v13 (Release v13):**
   ```text
-  https://github.com/diogolabs/fvtt-aeh/releases/download/v1.0.0-v13/system.json
+  https://github.com/diogolabs/fvtt-aeh/releases/download/v1.1.0-v13/system.json
   ```
 - **Manifesto Universal (`main` — v13 e v14):**
   ```text

@@ -138,6 +138,31 @@ Hooks.once("ready", async () => {
 });
 
 /**
+ * Mantém fichas abertas de Domínio de Terras sincronizadas quando um Personagem vinculado
+ * tem seus atributos/nome/qualidades atualizados ou é removido.
+ */
+function refreshLinkedDominios(actorId) {
+  if (!actorId || !foundry.applications?.instances) return;
+  for (const app of foundry.applications.instances.values()) {
+    const doc = app?.document;
+    if (doc?.documentName === "Actor" && doc.type === "dominio") {
+      if (doc.system?.personagensIds?.includes(actorId)) {
+        doc.prepareData();
+        app.render();
+      }
+    }
+  }
+}
+
+Hooks.on("updateActor", (actor) => {
+  if (actor.type === "personagem") refreshLinkedDominios(actor.id);
+});
+
+Hooks.on("deleteActor", (actor) => {
+  if (actor.type === "personagem") refreshLinkedDominios(actor.id);
+});
+
+/**
  * Ao adicionar uma Qualidade que concede bônus em Saúde/Postura/Vontade, soma também no valor atual.
  */
 Hooks.on("createItem", async (item, options, userId) => {

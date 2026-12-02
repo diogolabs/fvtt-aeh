@@ -1154,6 +1154,94 @@ button.aeh-mini-tag {
 /* ==========================================================================
    REGISTRO DOMÍNIO DE TERRAS (FIEL AO AH_FichaTerrasPB.pdf)
    ========================================================================== */
+.aeh-owners-dropzone {
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.aeh-owners-dropzone.drag-over {
+  background: #fbf0d3 !important;
+  border-color: var(--aeh-gold) !important;
+  box-shadow: inset 0 0 0 2px var(--aeh-gold), 0 0 12px rgba(201, 150, 44, 0.45);
+}
+
+.aeh-owners-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 8px;
+}
+
+.aeh-owner-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  background: var(--aeh-parchment-light);
+  border: 1.5px solid var(--aeh-crimson);
+  border-left: 4px solid var(--aeh-gold);
+  box-shadow: 0 1px 4px rgba(30, 12, 6, 0.14);
+}
+
+.aeh-owner-avatar {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border: 1.5px solid var(--aeh-ink);
+  border-radius: 3px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.aeh-owner-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.aeh-owner-name {
+  font-family: var(--aeh-font-display);
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--aeh-crimson-dark) !important;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.aeh-owner-name:hover {
+  color: var(--aeh-crimson-bright) !important;
+  text-decoration: underline;
+}
+
+.aeh-owner-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.aeh-dropzone-empty {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 2px dashed var(--aeh-parchment-edge);
+  background: rgba(248, 241, 226, 0.65);
+  color: var(--aeh-muted);
+  font-style: italic;
+  font-size: 0.86rem;
+  text-align: center;
+}
+
+.aeh-dropzone-empty i {
+  font-size: 1.15rem;
+  color: var(--aeh-crimson);
+}
+
 .aeh-dom-summary-bar {
   display: flex;
   justify-content: space-between;

@@ -42,6 +42,57 @@
   </header>
 
   <section class="aeh-sheet-body">
+    <!-- PAINEL DE SENHORES / DONOS DA TERRA (ARRASTAR E SOLTAR PERSONAGENS) -->
+    <div class="aeh-panel aeh-owners-dropzone">
+      <div class="aeh-panel-header">
+        <div>
+          <h3><i class="fas fa-crown"></i> Senhores &amp; Personagens do Domínio ({{personagensVinculados.length}})</h3>
+          <small class="aeh-muted">Arraste fichas de Personagem para cá (ou selecione abaixo) para vinculá-los como donos da terra — o Poder de cada um soma automaticamente ao Poder Total.</small>
+        </div>
+        <div class="aeh-header-tools">
+          <span class="aeh-badge aeh-badge-gold">Poder Personagens: +{{system.poderPersonagensVinculados}}</span>
+          {{#if personagensDisponiveis.length}}
+            <div class="aeh-inline-input">
+              <select data-field="vincularPersonagemId" style="max-width: 170px;">
+                <option value="">+ Vincular Personagem...</option>
+                {{#each personagensDisponiveis}}
+                  <option value="{{this.id}}">{{this.name}} (Poder {{this.poder}})</option>
+                {{/each}}
+              </select>
+              <button type="button" class="aeh-btn aeh-btn-xs aeh-btn-primary" data-action="adicionarPersonagemSelect" title="Vincular Personagem selecionado">
+                <i class="fas fa-plus"></i>
+              </button>
+            </div>
+          {{/if}}
+        </div>
+      </div>
+
+      <div class="aeh-owners-grid">
+        {{#each personagensVinculados}}
+          <div class="aeh-owner-card">
+            <img class="aeh-owner-avatar" src="{{this.img}}" alt="{{this.name}}" data-action="abrirPersonagemVinculado" data-actor-id="{{this.id}}" title="Abrir ficha de {{this.name}}" />
+            <div class="aeh-owner-info">
+              <a class="aeh-owner-name" data-action="abrirPersonagemVinculado" data-actor-id="{{this.id}}">{{this.name}}</a>
+              <div class="aeh-owner-meta">
+                <span class="aeh-mini-tag">C {{this.corpo}} / E {{this.espirito}} / M {{this.mente}}</span>
+                <span class="aeh-mini-tag tag-gold">Poder +{{this.poder}}</span>
+                {{#if this.isSenhorDeTerras}}<span class="aeh-mini-tag">Senhor de Terras</span>{{/if}}
+                {{#if this.isSenhorDaGuerra}}<span class="aeh-mini-tag warn">Senhor da Guerra</span>{{/if}}
+              </div>
+            </div>
+            <button type="button" class="aeh-icon-btn" data-action="removerPersonagemVinculado" data-actor-id="{{this.id}}" title="Desvincular {{this.name}} deste Domínio">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+        {{else}}
+          <div class="aeh-dropzone-empty">
+            <i class="fas fa-hand-holding-heart"></i>
+            <span>Arraste uma ou mais fichas de <strong>Personagem</strong> da barra lateral e solte aqui para torná-los Donos / Senhores destas terras.</span>
+          </div>
+        {{/each}}
+      </div>
+    </div>
+
     <div class="aeh-grid-2">
       <!-- COLUNA ESQUERDA: FORTIFICAÇÃO & GUARNIÇÕES -->
       <div class="aeh-col-stack">
@@ -77,8 +128,8 @@
               <input type="number" name="system.melhorias.dormitorio" value="{{system.melhorias.dormitorio}}" min="0" />
             </div>
             <div class="aeh-form-group">
-              <label>Poder Personagens</label>
-              <input type="number" name="system.poderPersonagens" value="{{system.poderPersonagens}}" min="0" />
+              <label>Poder Extra (NPCs)</label>
+              <input type="number" name="system.poderPersonagens" value="{{system.poderPersonagens}}" min="0" title="Poder adicional de outros personagens/heróis não vinculados acima" />
             </div>
           </div>
 

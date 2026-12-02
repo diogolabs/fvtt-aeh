@@ -542,13 +542,16 @@ export class AehAdversarioSheet extends HandlebarsApplicationMixin(ActorSheetV2)
 export class AehDominioSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static DEFAULT_OPTIONS = {
     classes: ["aeh", "themed", "theme-light", "sheet", "actor", "dominio"],
-    position: { width: 760, height: 780 },
+    position: { width: 780, height: 800 },
     window: { resizable: true },
     form: { submitOnChange: true, closeOnSubmit: false },
     actions: {
       editImage: AehDominioSheet.#onEditImage,
       publicarDominio: AehDominioSheet.#onPublicarDominio,
-      enviarParaCombateMassa: AehDominioSheet.#onEnviarParaCombateMassa
+      enviarParaCombateMassa: AehDominioSheet.#onEnviarParaCombateMassa,
+      abrirPersonagemVinculado: AehDominioSheet.#onAbrirPersonagemVinculado,
+      removerPersonagemVinculado: AehDominioSheet.#onRemoverPersonagemVinculado,
+      adicionarPersonagemSelect: AehDominioSheet.#onAdicionarPersonagemSelect
     }
   };
 
@@ -573,6 +576,11 @@ export class AehDominioSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       subtotal: Number(sys.guarnicoes?.[u.key] || 0) * u.poder
     }));
 
+    const vinculadosIds = new Set(sys.personagensIds ?? []);
+    const personagensDisponiveis = (game.actors ?? [])
+      .filter((a) => a.type === "personagem" && !vinculadosIds.has(a.id))
+      .map((a) => ({ id: a.id, name: a.name, poder: a.system.poderCombateMassa }));
+
     return {
       ...context,
       actor: this.document,
@@ -580,17 +588,109 @@ export class AehDominioSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       nacoes: AEH.NACOES,
       fortificacoes,
       melhoriasLista,
-      unidadesLista
+      unidadesLista,
+      personagensVinculados: sys.personagensVinculados ?? [],
+      personagensDisponiveis
     };
   }
 
   _onRender(context, options) {
     super._onRender(context, options);
     game.aeh?.applyHiborianThemeToElement?.(this.element);
+    this._bindActorDropZone();
+  }
+
+  /**
+   * Permite arrastar e soltar fichas de Personagem diretamente na ficha de Domínio de Terras
+   * para vinculá-los como Senhores / Donos da Terra (inspirado na ficha de Sede de Vaesen).
+   */
+  _bindActorDropZone() {
+    const root = this.element;
+    if (!root || root.dataset.aehDropBound) return;
+    root.dataset.aehDropBound = "true";
+
+    const getDropZone = () => root.querySelector(".aeh-owners-dropzone");
+
+    root.addEventListener("dragover", (ev) => {
+      ev.preventDefault();
+      getDropZone()?.classList.add("drag-over");
+    });
+
+    root.addEventListener("dragleave", (ev) => {
+      if (!root.contains(ev.relatedTarget)) {
+        getDropZone()?.classList.remove("drag-over");
+      }
+    });
+
+    root.addEventListener("drop", async (ev) => {
+      getDropZone()?.classList.remove("drag-over");
+      const getDragData =
+        foundry.applications?.ux?.TextEditor?.implementation?.getDragEventData ??
+        TextEditor?.getDragEventData;
+      if (!getDragData) return;
+
+      const data = getDragData(ev);
+      if (!data || data.type !== "Actor") return;
+
+      ev.preventDefault();
+      ev.stopPropagation();
+
+      let droppedActor = null;
+      if (data.uuid) {
+        droppedActor = await fromUuid(data.uuid);
+      } else if (data.id) {
+        droppedActor = game.actors?.get(data.id);
+      }
+
+      if (!droppedActor || droppedActor.type !== "personagem") {
+        ui.notifications.warn("Apenas fichas de Personagem podem ser vinculadas como Senhores/Donos do Domínio.");
+        return;
+      }
+
+      await this._vincularPersonagem(droppedActor);
+    });
+  }
+
+  async _vincularPersonagem(personagem) {
+    const atuais = Array.isArray(this.document.system.personagensIds)
+      ? [...this.document.system.personagensIds]
+      : [];
+
+    if (atuais.includes(personagem.id)) {
+      ui.notifications.info(`${personagem.name} já está vinculado a ${this.document.name}.`);
+      return;
+    }
+
+    atuais.push(personagem.id);
+    const updates = { "system.personagensIds": atuais };
+    if (!this.document.system.senhor?.trim()) {
+      updates["system.senhor"] = personagem.name;
+    }
+    await this.document.update(updates);
+    ui.notifications.info(`${personagem.name} vinculado como Senhor/Dono de ${this.document.name} (+${personagem.system.poderCombateMassa} Poder).`);
   }
 
   static async #onEditImage(event, target) {
     return openImagePicker(this.document, target.dataset.edit || "img");
+  }
+
+  static async #onAbrirPersonagemVinculado(event, target) {
+    const actor = game.actors?.get(target.dataset.actorId);
+    actor?.sheet?.render({ force: true });
+  }
+
+  static async #onRemoverPersonagemVinculado(event, target) {
+    const removeId = target.dataset.actorId;
+    const atuais = (this.document.system.personagensIds ?? []).filter((id) => id !== removeId);
+    await this.document.update({ "system.personagensIds": atuais });
+  }
+
+  static async #onAdicionarPersonagemSelect() {
+    const sel = this.element.querySelector('[data-field="vincularPersonagemId"]');
+    const actorId = sel?.value;
+    if (!actorId) return;
+    const personagem = game.actors?.get(actorId);
+    if (personagem) await this._vincularPersonagem(personagem);
   }
 
   static async #onPublicarDominio() {
@@ -598,6 +698,7 @@ export class AehDominioSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const melhoriasAtivas = AEH.MELHORIAS_DOMINIO.filter((m) => sys.melhorias?.[m.key]).map((m) => m.nome);
     if (sys.palicada) melhoriasAtivas.unshift("Paliçada (+50% Poder Fort.)");
     if (sys.melhorias?.dormitorio > 0) melhoriasAtivas.push(`Dormitórios (${sys.melhorias.dormitorio}x)`);
+    const donosTxt = (sys.personagensVinculados ?? []).map((p) => `${p.name} (+${p.poder})`).join(", ");
 
     await ChatMessage.create({
       author: game.user.id,
@@ -606,14 +707,15 @@ export class AehDominioSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         <div class="aeh-chat-card">
           <header class="aeh-card-header">
             <h3><i class="fas fa-chess-rook"></i> Domínio: ${foundry.utils.escapeHTML(this.document.name)}</h3>
-            <span class="aeh-badge">Poder Total: ${sys.poderTotal}</span>
+            <span class="aeh-badge aeh-badge-gold">Poder Total: ${sys.poderTotal}</span>
           </header>
           <div class="aeh-card-breakdown">
             <div><strong>Senhor:</strong> ${foundry.utils.escapeHTML(sys.senhor || "—")} | <strong>Localização:</strong> ${foundry.utils.escapeHTML(sys.localizacao || "—")}</div>
+            ${donosTxt ? `<div><strong>Donos / Personagens:</strong> ${foundry.utils.escapeHTML(donosTxt)}</div>` : ""}
             <div><strong>Fortificação:</strong> ${sys.fortObj?.nome || "Nenhuma"} (Capacidade: ${sys.capacidadeTotal} pessoas | Guarnição Mín.: ${sys.guarnicaoMinima})</div>
           </div>
           <div class="aeh-card-effect">
-            <strong>Poder Fortificação:</strong> ${sys.poderFortificacao} | <strong>Poder Guarnições:</strong> ${sys.poderGuarnicoes} | <strong>Defensores:</strong> ${sys.totalDefensores}
+            <strong>Poder Fortificação:</strong> ${sys.poderFortificacao} | <strong>Poder Guarnições:</strong> ${sys.poderGuarnicoes} | <strong>Poder Personagens:</strong> ${(sys.poderPersonagensVinculados || 0) + (sys.poderPersonagens || 0)}
             ${melhoriasAtivas.length ? `<br/><strong>Qualidades/Melhorias:</strong> ${melhoriasAtivas.join(", ")}` : ""}
             <br/><strong>Produção Diária:</strong> ${sys.resumoProducao}
           </div>

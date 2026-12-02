@@ -117,6 +117,7 @@ export class DominioDataModel extends TypeDataModel {
   static defineSchema() {
     return {
       senhor: new fields.StringField({ initial: "" }),
+      personagensIds: new fields.ArrayField(new fields.StringField()),
       localizacao: new fields.StringField({ initial: "Aquilônia" }),
       fortificacao: new fields.StringField({ initial: "casa" }),
       palicada: new fields.BooleanField({ initial: false }),

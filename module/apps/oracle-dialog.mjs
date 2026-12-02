@@ -88,7 +88,10 @@ export class AehOracleApp extends HandlebarsApplicationMixin(ApplicationV2) {
       aliadoFortDefault: dominio?.system?.fortificacao || "nenhuma",
       aliadoPalicadaDefault: Boolean(dominio?.system?.palicada),
       aliadoNomeDefault: dominio ? `Guarnição de ${dominio.name}` : "Exército Aliado",
-      aliadoSenhorGuerra: Boolean(actor?.hasQualidade?.("senhorDaGuerra", "Senhor da Guerra"))
+      aliadoPoderPersonagensDefault: dominio
+        ? Number(dominio.system?.poderPersonagensVinculados || 0) + Number(dominio.system?.poderPersonagens || 0)
+        : Number(actor?.system?.poderCombateMassa || 0),
+      aliadoSenhorGuerra: Boolean(dominio?.system?.temSenhorDaGuerra || actor?.hasQualidade?.("senhorDaGuerra", "Senhor da Guerra"))
     };
   }
 
