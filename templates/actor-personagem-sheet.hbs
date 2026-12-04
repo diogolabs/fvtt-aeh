@@ -186,8 +186,8 @@
     <div class="aeh-recovery-strip">
       <span class="aeh-badge aeh-badge-gold"><i class="fas fa-shield-alt"></i> RD: {{system.resistenciaDanoTotal}}</span>
       <div class="aeh-recovery-btns">
-        <button type="button" class="aeh-btn aeh-btn-xs" data-action="descansar" title="Descanso (8h): +1 Saúde, Postura e Vontade">Descansar (+1)</button>
-        <button type="button" class="aeh-btn aeh-btn-xs" data-action="tratamento" title="Tratamento / Casa de Cura: +2 Saúde, Postura e Vontade">Tratamento (+2)</button>
+        <button type="button" class="aeh-btn aeh-btn-xs" data-action="descansar" title="Descanso (8h): +1 Saúde, Postura e Vontade">Descansar</button>
+        <button type="button" class="aeh-btn aeh-btn-xs" data-action="tratamento" title="Tratamento / Casa de Cura: +2 Saúde, Postura e Vontade">Tratamento</button>
         <button type="button" class="aeh-btn aeh-btn-xs" data-action="tratarLoucura" title="Tratar Loucura de alguém: Espírito (Artes/Conhecimento)">Tratar Loucura</button>
         <button type="button" class="aeh-btn aeh-btn-xs" data-action="distribuirAtributos" data-modo="resetReservas" title="Restaurar Saúde, Postura e Vontade ao máximo">Restaurar Máx.</button>
         <button type="button" class="aeh-btn aeh-btn-xs" data-action="distribuirAtributos" data-modo="333" title="Distribuir 3, 3, 3 equilibrado">3 / 3 / 3</button>
@@ -361,9 +361,9 @@
         <div class="aeh-combat-quickbar">
           <button type="button" class="aeh-btn aeh-btn-primary" data-action="atacarArma" data-alcance="corporal">Ataque Corporal</button>
           <button type="button" class="aeh-btn aeh-btn-primary" data-action="atacarArma" data-alcance="distancia">Ataque à Distância</button>
-          <button type="button" class="aeh-btn" data-action="defenderFisico" data-pericia="Combate Corporal">Defender (Corporal)</button>
-          <button type="button" class="aeh-btn" data-action="defenderFisico" data-pericia="Combate à Distância">Defender (Distância)</button>
-          <button type="button" class="aeh-btn" data-action="fugirCombate">Fugir (Atletismo)</button>
+          <button type="button" class="aeh-btn" data-action="defenderFisico" data-pericia="Combate Corporal" title="Teste de Defesa com Combate Corporal">Defesa Corporal</button>
+          <button type="button" class="aeh-btn" data-action="defenderFisico" data-pericia="Combate à Distância" title="Teste de Defesa com Combate à Distância">Defesa à Distância</button>
+          <button type="button" class="aeh-btn" data-action="fugirCombate" title="Teste de Atletismo para fugir do combate">Fugir</button>
         </div>
       </div>
 
@@ -697,18 +697,18 @@
         </div>
 
         <div class="aeh-actions-grid">
-          <button type="button" class="aeh-btn aeh-btn-sm" data-action="acaoHiboriana" data-acao="abrigo">Abrigo / Comida (Sobrevivência)</button>
-          <button type="button" class="aeh-btn aeh-btn-sm" data-action="acaoHiboriana" data-acao="comprar">Comprar / Barganhar (Manipulação)</button>
-          <button type="button" class="aeh-btn aeh-btn-sm" data-action="acaoHiboriana" data-acao="encontrarPessoa">Encontrar Pessoa (Investigação)</button>
-          <button type="button" class="aeh-btn aeh-btn-sm" data-action="acaoHiboriana" data-acao="interagirPersonagem">Interagir com NPC (Oráculo)</button>
+          <button type="button" class="aeh-btn aeh-btn-sm" data-action="acaoHiboriana" data-acao="abrigo" title="Teste de Sobrevivência para encontrar abrigo ou comida">Abrigo / Comida</button>
+          <button type="button" class="aeh-btn aeh-btn-sm" data-action="acaoHiboriana" data-acao="comprar" title="Teste de Manipulação para comprar ou barganhar">Comprar / Barganhar</button>
+          <button type="button" class="aeh-btn aeh-btn-sm" data-action="acaoHiboriana" data-acao="encontrarPessoa" title="Teste de Investigação para encontrar uma pessoa">Encontrar Pessoa</button>
+          <button type="button" class="aeh-btn aeh-btn-sm" data-action="acaoHiboriana" data-acao="interagirPersonagem" title="Abre a Interação Social no Oráculo">Interagir com NPC</button>
         </div>
 
         <h4 class="aeh-subhead">Conseguir Moedas</h4>
         <div class="aeh-actions-grid">
-          <button type="button" class="aeh-btn aeh-btn-sm" data-action="acaoHiboriana" data-acao="trabalharHonesto">Trabalho Honesto (+25 m./dia)</button>
-          <button type="button" class="aeh-btn aeh-btn-sm" data-action="acaoHiboriana" data-acao="roubarEspancar">Roubar / Espancar (20+1D10)</button>
-          <button type="button" class="aeh-btn aeh-btn-sm" data-action="acaoHiboriana" data-acao="convencerLudibriar">Ludibriar (20+1D10)</button>
-          <button type="button" class="aeh-btn aeh-btn-sm" data-action="acaoHiboriana" data-acao="baterCarteiras">Bater Carteiras (20+1D10)</button>
+          <button type="button" class="aeh-btn aeh-btn-sm" data-action="acaoHiboriana" data-acao="trabalharHonesto" title="Rende +25 moedas por dia">Trabalho Honesto</button>
+          <button type="button" class="aeh-btn aeh-btn-sm" data-action="acaoHiboriana" data-acao="roubarEspancar" title="Rende 20 + 1D10 moedas em caso de sucesso">Roubar / Espancar</button>
+          <button type="button" class="aeh-btn aeh-btn-sm" data-action="acaoHiboriana" data-acao="convencerLudibriar" title="Rende 20 + 1D10 moedas em caso de sucesso">Ludibriar</button>
+          <button type="button" class="aeh-btn aeh-btn-sm" data-action="acaoHiboriana" data-acao="baterCarteiras" title="Rende 20 + 1D10 moedas em caso de sucesso">Bater Carteiras</button>
         </div>
       </div>
 
@@ -722,12 +722,12 @@
           </div>
         </div>
         <div class="aeh-actions-grid">
-          <button type="button" class="aeh-btn aeh-btn-sm" data-action="testarOficio" data-tipo="oficios">Itens / Fortificações (Ofícios)</button>
-          <button type="button" class="aeh-btn aeh-btn-sm" data-action="testarOficio" data-tipo="veiculos">Veículos (Condução)</button>
-          <button type="button" class="aeh-btn aeh-btn-sm" data-action="testarOficio" data-tipo="pocao">Poções / Unguentos (Herbanário)</button>
-          <button type="button" class="aeh-btn aeh-btn-sm" data-action="testarOficio" data-tipo="veneno">Venenos (Mensageiro da Morte)</button>
-          <button type="button" class="aeh-btn aeh-btn-sm" data-action="testarOficio" data-tipo="artefato">Artefatos (Mestre Artífice)</button>
-          <button type="button" class="aeh-btn aeh-btn-sm" data-action="testarOficio" data-tipo="caca">Caçar / Abater Animal (Sobrevivência)</button>
+          <button type="button" class="aeh-btn aeh-btn-sm" data-action="testarOficio" data-tipo="oficios" title="Teste de Ofícios">Itens / Fortificações</button>
+          <button type="button" class="aeh-btn aeh-btn-sm" data-action="testarOficio" data-tipo="veiculos" title="Teste de Condução">Veículos</button>
+          <button type="button" class="aeh-btn aeh-btn-sm" data-action="testarOficio" data-tipo="pocao" title="Teste de Ofícios — requer Qualidade Herbanário">Poções / Unguentos</button>
+          <button type="button" class="aeh-btn aeh-btn-sm" data-action="testarOficio" data-tipo="veneno" title="Teste de Ofícios — requer Qualidade Mensageiro da Morte">Venenos</button>
+          <button type="button" class="aeh-btn aeh-btn-sm" data-action="testarOficio" data-tipo="artefato" title="Teste de Feitiçaria — requer Qualidade Mestre Artífice">Artefatos</button>
+          <button type="button" class="aeh-btn aeh-btn-sm" data-action="testarOficio" data-tipo="caca" title="Teste de Sobrevivência">Caçar / Abater Animal</button>
         </div>
       </div>
 
@@ -743,8 +743,8 @@
                 <option value="{{@key}}">{{this.label}} — {{this.descricao}}</option>
               {{/each}}
             </select>
-            <button type="button" class="aeh-btn aeh-btn-sm aeh-btn-primary" data-action="montarArmadilha">
-              <i class="fas fa-dice-d10"></i> Montar Armadilha — Mente (Sobrevivência)
+            <button type="button" class="aeh-btn aeh-btn-sm aeh-btn-primary" data-action="montarArmadilha" title="Teste de Mente (Sobrevivência)">
+              <i class="fas fa-dice-d10"></i> Montar Armadilha
             </button>
           </div>
           <label class="aeh-checkbox">
@@ -785,15 +785,15 @@
         </div>
 
         <div class="aeh-grid-2" style="margin-bottom:8px;">
-          <button type="button" class="aeh-btn aeh-btn-xs" data-action="addDiaVivido">+1 Dia Vivido (+1 XP)</button>
-          <button type="button" class="aeh-btn aeh-btn-xs" data-action="addLocalAventura">+1 Local Visitado em Aventura (+1 XP)</button>
+          <button type="button" class="aeh-btn aeh-btn-xs" data-action="addDiaVivido" title="Adiciona 1 Dia Vivido e +1 XP">+1 Dia Vivido</button>
+          <button type="button" class="aeh-btn aeh-btn-xs" data-action="addLocalAventura" title="Adiciona 1 Local Visitado em Aventura e +1 XP">+1 Local de Aventura</button>
         </div>
 
         <div class="aeh-actions-grid">
-          <button type="button" class="aeh-btn aeh-btn-sm" data-action="gastarXp" data-tipo="atributo">+1 Atributo (20 XP)</button>
-          <button type="button" class="aeh-btn aeh-btn-sm" data-action="gastarXp" data-tipo="pericia">Nova Perícia (15 XP)</button>
-          <button type="button" class="aeh-btn aeh-btn-sm" data-action="gastarXp" data-tipo="qualidade">Nova Qualidade (20 XP)</button>
-          <button type="button" class="aeh-btn aeh-btn-sm aeh-btn-primary" data-action="gastarXp" data-tipo="feitico">Novo Feitiço (10 XP)</button>
+          <button type="button" class="aeh-btn aeh-btn-sm" data-action="gastarXp" data-tipo="atributo" title="Custo: 20 XP">+1 Atributo — 20 XP</button>
+          <button type="button" class="aeh-btn aeh-btn-sm" data-action="gastarXp" data-tipo="pericia" title="Custo: 15 XP">Nova Perícia — 15 XP</button>
+          <button type="button" class="aeh-btn aeh-btn-sm" data-action="gastarXp" data-tipo="qualidade" title="Custo: 20 XP">Nova Qualidade — 20 XP</button>
+          <button type="button" class="aeh-btn aeh-btn-sm aeh-btn-primary" data-action="gastarXp" data-tipo="feitico" title="Custo: 10 XP">Novo Feitiço — 10 XP</button>
         </div>
       </div>
 

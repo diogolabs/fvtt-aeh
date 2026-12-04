@@ -46,18 +46,18 @@
           <div class="aeh-form-group"><label>Personalizada (1–5)</label><input type="text" name="customBaixo" placeholder="Não / Negativo" /></div>
           <div class="aeh-form-group"><label>Personalizada (6–0)</label><input type="text" name="customAlto" placeholder="Sim / Positivo" /></div>
         </div>
-        <button type="button" class="aeh-btn aeh-btn-primary" data-action="rolarOraculoCenario" style="margin-top:6px;">
-          <i class="fas fa-dice-d10"></i> Consultar Oráculo (1D10)
+        <button type="button" class="aeh-btn aeh-btn-primary" data-action="rolarOraculoCenario" title="Rolar 1D10 na Tabela 15" style="margin-top:6px;">
+          <i class="fas fa-dice-d10"></i> Consultar Oráculo
         </button>
       </div>
 
       <div class="aeh-panel">
         <h3><i class="fas fa-scroll"></i> Tabelas Rápidas da Era Hiboriana</h3>
         <div class="aeh-actions-grid">
-          <button type="button" class="aeh-btn aeh-btn-sm" data-action="rolarSentidos"><i class="fas fa-hand-sparkles"></i> Sentidos (Tab. 16)</button>
-          <button type="button" class="aeh-btn aeh-btn-sm" data-action="rolarBancoPalavras"><i class="fas fa-font"></i> Banco de Palavras (Tab. 17)</button>
-          <button type="button" class="aeh-btn aeh-btn-sm" data-action="rolarPersonagemImportante"><i class="fas fa-user-tag"></i> Personagem Importante (Tab. 19)</button>
-          <button type="button" class="aeh-btn aeh-btn-sm" data-action="rolarFraseConan"><i class="fas fa-quote-left"></i> Frase de Conan (Tab. 14)</button>
+          <button type="button" class="aeh-btn aeh-btn-sm" data-action="rolarSentidos" title="Tabela 16 — Sentidos"><i class="fas fa-hand-sparkles"></i> Sentidos</button>
+          <button type="button" class="aeh-btn aeh-btn-sm" data-action="rolarBancoPalavras" title="Tabela 17 — Banco de Palavras"><i class="fas fa-font"></i> Banco de Palavras</button>
+          <button type="button" class="aeh-btn aeh-btn-sm" data-action="rolarPersonagemImportante" title="Tabela 19 — Personagem Importante"><i class="fas fa-user-tag"></i> Personagem Importante</button>
+          <button type="button" class="aeh-btn aeh-btn-sm" data-action="rolarFraseConan" title="Tabela 14 — Frases de Conan"><i class="fas fa-quote-left"></i> Frase de Conan</button>
         </div>
       </div>
 
@@ -89,8 +89,8 @@
           </select>
         </div>
         <label class="aeh-checkbox"><input type="checkbox" name="bonusHonrado" /> <span>Qualidade <strong>Honrado (+2)</strong></span></label>
-        <button type="button" class="aeh-btn aeh-btn-primary" data-action="rolarInteracaoPersonagem" style="margin-top:6px;">
-          <i class="fas fa-comments"></i> Rolar Espírito (Manipulação)
+        <button type="button" class="aeh-btn aeh-btn-primary" data-action="rolarInteracaoPersonagem" title="Teste de Espírito (Manipulação)" style="margin-top:6px;">
+          <i class="fas fa-comments"></i> Testar Manipulação
         </button>
       </div>
     {{/if}}
@@ -100,7 +100,7 @@
       <div class="aeh-panel">
         <div class="aeh-panel-header">
           <h3><i class="fas fa-route"></i> Viagem pelo Mundo Hiboriano (pág. 99)</h3>
-          <button type="button" class="aeh-btn aeh-btn-xs" data-action="rolarTerritorio"><i class="fas fa-compass"></i> Sortear Território (Tab. 18)</button>
+          <button type="button" class="aeh-btn aeh-btn-xs" data-action="rolarTerritorio" title="Tabela 18 — Territórios"><i class="fas fa-compass"></i> Sortear Território</button>
         </div>
         <div class="aeh-form-group">
           <label>Nação / Destino</label>
@@ -111,16 +111,16 @@
           </select>
         </div>
         <div class="aeh-grid-3" style="margin-top:6px;">
-          <button type="button" class="aeh-btn aeh-btn-xs" data-action="viajarNacao" data-ritmo="lenta">Marcha Lenta (Normal)</button>
-          <button type="button" class="aeh-btn aeh-btn-xs" data-action="viajarNacao" data-ritmo="rapida">Marcha Rápida (+1 Fome)</button>
-          <button type="button" class="aeh-btn aeh-btn-xs aeh-btn-primary" data-action="viajarNacao" data-ritmo="forcada">Marcha Forçada (-5 Saúde, +1 Fome)</button>
+          <button type="button" class="aeh-btn aeh-btn-xs" data-action="viajarNacao" data-ritmo="lenta" title="Ritmo normal de viagem">Marcha Lenta</button>
+          <button type="button" class="aeh-btn aeh-btn-xs" data-action="viajarNacao" data-ritmo="rapida" title="Viagem rápida: +1 Marcador de Fome">Marcha Rápida</button>
+          <button type="button" class="aeh-btn aeh-btn-xs aeh-btn-primary" data-action="viajarNacao" data-ritmo="forcada" title="Viagem forçada: -5 Saúde e +1 Marcador de Fome">Marcha Forçada</button>
         </div>
       </div>
 
       <div class="aeh-panel">
         <div class="aeh-panel-header">
           <h3><i class="fas fa-dungeon"></i> Gerador de Aventuras, Masmorras &amp; Tesouros</h3>
-          <button type="button" class="aeh-btn aeh-btn-xs aeh-btn-gold" data-action="rolarTesouro"><i class="fas fa-gem"></i> Tesouro (Tab. 13)</button>
+          <button type="button" class="aeh-btn aeh-btn-xs aeh-btn-gold" data-action="rolarTesouro" title="Tabela 13 — Tesouros"><i class="fas fa-gem"></i> Tesouro</button>
         </div>
 
         <div class="aeh-grid-2">
@@ -143,11 +143,11 @@
         </div>
 
         <div class="aeh-grid-2" style="margin-top:6px;">
-          <button type="button" class="aeh-btn aeh-btn-sm aeh-btn-primary" data-action="gerarAventuraEnredo">
-            <i class="fas fa-scroll"></i> Sortear Novo Enredo (Tab. 12-A)
+          <button type="button" class="aeh-btn aeh-btn-sm aeh-btn-primary" data-action="gerarAventuraEnredo" title="Tabela 12-A — Novo Enredo">
+            <i class="fas fa-scroll"></i> Sortear Enredo
           </button>
-          <button type="button" class="aeh-btn aeh-btn-sm aeh-btn-dark" data-action="rolarLocalDesafioAventura">
-            <i class="fas fa-door-open"></i> Sortear Local + Desafio (12-B/C/D)
+          <button type="button" class="aeh-btn aeh-btn-sm aeh-btn-dark" data-action="rolarLocalDesafioAventura" title="Tabelas 12-B, 12-C e 12-D">
+            <i class="fas fa-door-open"></i> Sortear Local e Desafio
           </button>
         </div>
 
@@ -156,7 +156,7 @@
             <span><strong>Aventura de {{actor.name}}:</strong> Locais {{actor.system.aventura.locaisVisitados}}/5</span>
             <div class="aeh-inline-input">
               <button type="button" class="aeh-btn aeh-btn-xs" data-action="visitarLocalAventura">+1 Local</button>
-              <button type="button" class="aeh-btn aeh-btn-xs aeh-btn-primary" data-action="vencerAreaAventura">Local Vencido (+1 XP)</button>
+              <button type="button" class="aeh-btn aeh-btn-xs aeh-btn-primary" data-action="vencerAreaAventura" title="Marca local vencido e concede +1 XP">Local Vencido</button>
             </div>
           </div>
         {{/if}}
@@ -276,8 +276,8 @@
           </div>
         </div>
 
-        <button type="button" class="aeh-btn aeh-btn-primary" data-action="calcularCombateMassa" style="margin-top:8px;">
-          <i class="fas fa-calculator"></i> Resolver Conflito, Duração e Perdas (Tabela 10)
+        <button type="button" class="aeh-btn aeh-btn-primary" data-action="calcularCombateMassa" title="Calcula conflito, duração e perdas (Tabela 10)" style="margin-top:8px;">
+          <i class="fas fa-calculator"></i> Resolver Combate em Massa
         </button>
       </div>
     {{/if}}

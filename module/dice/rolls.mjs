@@ -640,7 +640,7 @@ export async function promptAehRollDialog({
     buttons: [
       {
         action: "roll",
-        label: tipoTeste === "feitico" ? "Conjurar (1D10)" : "Rolar 1D10",
+        label: tipoTeste === "feitico" ? "Conjurar" : "Rolar 1D10",
         icon: "fas fa-dice-d10",
         default: true,
         callback: async (event, button, dialog) => {

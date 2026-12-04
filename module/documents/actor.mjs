@@ -661,14 +661,14 @@ export class AehActor extends Actor {
 
     const attrDefesa = periciaDefesa === "Sobrevivência" ? "mente" : "corpo";
     const loucuraBtn = sys.loucura > 0
-      ? `<button type="button" class="aeh-chat-btn" data-action="testarLoucuraAdversario" data-perigo="${sys.perigo}" data-loucura="${sys.loucura}" data-nome="${foundry.utils.escapeHTML(this.name)}">
-          <i class="fas fa-eye"></i> Testar Loucura (+${sys.loucura} se falhar — Mente + Sobrevivência)
+      ? `<button type="button" class="aeh-chat-btn" data-action="testarLoucuraAdversario" data-perigo="${sys.perigo}" data-loucura="${sys.loucura}" data-nome="${foundry.utils.escapeHTML(this.name)}" title="Mente (Sobrevivência) vs Perigo ${sys.perigo} — +${sys.loucura} Loucura se falhar">
+          <i class="fas fa-eye"></i> Testar Loucura
         </button>`
       : "";
 
     const defesaBtn = periciaDefesa !== "Nenhum"
-      ? `<button type="button" class="aeh-chat-btn" data-action="defenderReacao" data-perigo="${sys.perigo}" data-dano="${danoEfetivo}" data-atributo="${attrDefesa}" data-pericia="${foundry.utils.escapeHTML(periciaDefesa)}" data-nome="${foundry.utils.escapeHTML(this.name)}">
-          <i class="fas fa-shield-alt"></i> Rolar Defesa (${periciaDefesa} vs Perigo ${sys.perigo})
+      ? `<button type="button" class="aeh-chat-btn" data-action="defenderReacao" data-perigo="${sys.perigo}" data-dano="${danoEfetivo}" data-atributo="${attrDefesa}" data-pericia="${foundry.utils.escapeHTML(periciaDefesa)}" data-nome="${foundry.utils.escapeHTML(this.name)}" title="${foundry.utils.escapeHTML(periciaDefesa)} vs Perigo ${sys.perigo}">
+          <i class="fas fa-shield-alt"></i> Rolar Defesa
         </button>`
       : "";
 
