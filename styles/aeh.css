@@ -1666,6 +1666,17 @@ button.aeh-mini-tag {
   background: var(--aeh-ink) !important;
 }
 
+.aeh-chat-btn-gold {
+  background: linear-gradient(180deg, #dfb147, #b78421) !important;
+  color: #1a1109 !important;
+  border-color: var(--aeh-gold-dark) !important;
+}
+
+.aeh-chat-btn-gold:hover {
+  background: var(--aeh-ink) !important;
+  color: #fdf6e7 !important;
+}
+
 .aeh-chat-toolbar {
   display: flex;
   gap: 4px;
@@ -1712,6 +1723,12 @@ button.aeh-mini-tag {
   background: #231429;
   color: #f5e6ff;
   border-color: var(--aeh-gold);
+}
+
+.aeh-dialog-targets {
+  background: #fbf0d3;
+  border-color: var(--aeh-gold-dark);
+  border-left: 4px solid var(--aeh-crimson);
 }
 
 .aeh-dialog-notes ul {

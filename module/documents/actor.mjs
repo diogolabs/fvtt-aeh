@@ -13,6 +13,13 @@ function normalizeStr(str = "") {
 
 export class AehActor extends Actor {
   /** @override */
+  getRollData() {
+    const data = super.getRollData();
+    data.iniciativaBonus = Number(this.system?.iniciativaBonus ?? 0);
+    return data;
+  }
+
+  /** @override */
   prepareDerivedData() {
     super.prepareDerivedData();
 
@@ -91,6 +98,9 @@ export class AehActor extends Actor {
     sys.inconsciente = sys.saude.value <= 0 && (!this.hasQualidade("destemido", "Destemido") || sys.vontade.value <= 0);
     sys.desmoralizado = sys.postura.value <= 0;
     sys.desmotivado = sys.vontade.value <= 0;
+
+    // Bônus de Iniciativa no Combat Tracker (Corpo)
+    sys.iniciativaBonus = corpoTotal;
   }
 
   _prepareAdversarioData() {
@@ -98,6 +108,7 @@ export class AehActor extends Actor {
     sys.derrotadoSaude = sys.saude.value <= 0;
     sys.derrotadoPostura = sys.postura.value <= 0;
     sys.derrotadoVontade = sys.vontade.value <= 0;
+    sys.iniciativaBonus = Math.max(0, Number(sys.perigo ?? 10) - 10);
   }
 
   _prepareDominioData() {
@@ -189,6 +200,7 @@ export class AehActor extends Actor {
     if (alimentosDia > 0) producao.unshift(`${alimentosDia} Alimento(s)/dia`);
     if (ervasDia > 0) producao.push(`${ervasDia} Erva(s)/dia`);
     sys.resumoProducao = producao.length ? producao.join(" • ") : "Sem produção configurada";
+    sys.iniciativaBonus = 0;
   }
 
   _prepareAnimalData() {
@@ -199,6 +211,8 @@ export class AehActor extends Actor {
     sys.derrotadoSaude = sys.saude.value <= 0;
     sys.derrotadoPostura = sys.postura.value <= 0;
     sys.derrotadoVontade = sys.vontade.value <= 0;
+    const iniPorPorte = { pequeno: 3, medio: 2, grande: 2, gigante: 1 };
+    sys.iniciativaBonus = iniPorPorte[sys.porte] ?? 2;
   }
 
   /**
@@ -246,6 +260,12 @@ export class AehActor extends Actor {
             <strong>Dano Base:</strong> ${sys.danoAtaque} ponto(s) à Saúde.
           </div>
           ${sys.habilidades ? `<div class="aeh-card-notes">${sys.habilidades}</div>` : ""}
+          ${sys.danoAtaque > 0 ? `
+            <footer class="aeh-card-actions">
+              <button type="button" class="aeh-chat-btn aeh-chat-btn-danger" data-action="aplicarDanoAlvo" data-dano="${sys.danoAtaque}" data-fonte="${foundry.utils.escapeHTML(this.name)}" title="Aplica dano no token marcado com T ou selecionado, descontando Armadura/RD">
+                <i class="fas fa-paw"></i> Aplicar ${sys.danoAtaque} Dano no Alvo
+              </button>
+            </footer>` : ""}
         </div>
       `
     });
@@ -480,6 +500,104 @@ export class AehActor extends Actor {
     });
   }
 
+  /**
+   * Aplica dano recebido a qualquer Ator combatente (Adversário, Personagem ou Animal),
+   * descontando automaticamente a Armadura Natural / RD equipada.
+   */
+  async aplicarDanoRecebido(danoBruto, { ignorarArmadura = false, fonte = "" } = {}) {
+    if (!this.system?.saude) return;
+    const bruto = Math.max(0, Number(danoBruto) || 0);
+    if (bruto <= 0) return;
+
+    let armadura = 0;
+    if (!ignorarArmadura) {
+      if (this.type === "adversario") armadura = Math.max(0, Number(this.system.armadura || 0));
+      else if (this.type === "personagem") armadura = Math.max(0, Number(this.getResistenciaDano?.() || 0));
+    }
+
+    const efetivo = Math.max(0, bruto - armadura);
+    let saudeAtual = Number(this.system.saude.value || 0);
+    let vontadeAtual = Number(this.system.vontade?.value || 0);
+    const destemido = this.type === "personagem" && this.hasQualidade("destemido", "Destemido");
+
+    let restante = efetivo;
+    const absorvidoSaude = Math.min(saudeAtual, restante);
+    saudeAtual -= absorvidoSaude;
+    restante -= absorvidoSaude;
+
+    let absorvidoVontade = 0;
+    if (restante > 0 && destemido) {
+      absorvidoVontade = Math.min(vontadeAtual, restante);
+      vontadeAtual -= absorvidoVontade;
+    }
+
+    const updates = { "system.saude.value": saudeAtual };
+    if (absorvidoVontade > 0) updates["system.vontade.value"] = vontadeAtual;
+    await this.update(updates);
+
+    let extraTxt = "";
+    if (absorvidoVontade > 0) {
+      extraTxt += ` (<strong>Destemido</strong>: ${absorvidoVontade} ponto(s) absorvidos pela Vontade!)`;
+    }
+    if (saudeAtual <= 0 && (!destemido || vontadeAtual <= 0)) {
+      const estado = this.type === "adversario" ? "foi derrotado!" : "caiu inconsciente!";
+      extraTxt += ` <strong class="aeh-text-danger">${foundry.utils.escapeHTML(this.name)} ${estado}</strong>`;
+    }
+
+    const armaduraTxt = armadura > 0 ? ` (${bruto} bruto − ${armadura} Armadura/RD)` : "";
+    const fonteTxt = fonte ? ` de <strong>${foundry.utils.escapeHTML(fonte)}</strong>` : "";
+
+    await ChatMessage.create({
+      author: game.user.id,
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      content: `
+        <div class="aeh-chat-card">
+          <header class="aeh-card-header">
+            <h3><i class="fas fa-heart-broken"></i> Dano Aplicado — ${foundry.utils.escapeHTML(this.name)}</h3>
+          </header>
+          <div class="aeh-card-effect">
+            Sofreu <strong>${efetivo}</strong> de dano à Saúde${armaduraTxt}${fonteTxt}.
+            <br/>Saúde atual: <strong>${saudeAtual}/${this.system.saude.max}</strong>.${extraTxt}
+          </div>
+        </div>
+      `
+    });
+  }
+
+  /**
+   * Reduz a Postura do Ator (Desarme, Interação Social / Manipulação, etc.).
+   */
+  async aplicarDanoPostura(valor, { fonte = "" } = {}) {
+    if (!this.system?.postura) return;
+    const reducao = Math.max(0, Number(valor) || 0);
+    if (reducao <= 0) return;
+
+    const atual = Number(this.system.postura.value || 0);
+    const nova = Math.max(0, atual - reducao);
+    await this.update({ "system.postura.value": nova });
+
+    const alerta = nova <= 0
+      ? ` <strong class="aeh-text-danger">${foundry.utils.escapeHTML(this.name)} chegou a 0 de Postura (${this.type === "adversario" ? "rende-se / desmoralizado" : "desmoralizado"})!</strong>`
+      : "";
+    const fonteTxt = fonte ? ` (${foundry.utils.escapeHTML(fonte)})` : "";
+
+    await ChatMessage.create({
+      author: game.user.id,
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      content: `
+        <div class="aeh-chat-card">
+          <header class="aeh-card-header">
+            <h3><i class="fas fa-comments"></i> Postura Reduzida — ${foundry.utils.escapeHTML(this.name)}</h3>
+          </header>
+          <div class="aeh-card-effect">
+            Perdeu <strong>${reducao}</strong> ponto(s) de Postura${fonteTxt}.
+            <br/>Postura atual: <strong>${nova}/${this.system.postura.max}</strong>.${alerta}
+          </div>
+        </div>
+      `
+    });
+  }
+
   async gastarVontadeParaRerolar(rollConfig) {
     if (this.type !== "personagem") return;
     const vontadeAtual = Number(this.system.vontade?.value ?? 0);
@@ -673,7 +791,7 @@ export class AehActor extends Actor {
       : "";
 
     const html = `
-      <div class="aeh-chat-card aeh-adversario-card" data-adversario-id="${this.id}">
+      <div class="aeh-chat-card aeh-adversario-card" data-adversario-id="${this.id}" data-adversario-uuid="${this.uuid}">
         <header class="aeh-card-header aeh-adv-chat-header">
           <h3><i class="fas fa-skull"></i> ${foundry.utils.escapeHTML(this.name)}</h3>
           <div class="aeh-header-badges">

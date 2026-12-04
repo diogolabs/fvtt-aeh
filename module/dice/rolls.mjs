@@ -4,6 +4,40 @@ const renderTpl = (...args) =>
   (foundry.applications?.handlebars?.renderTemplate ?? renderTemplate)(...args);
 const RollCls = foundry.dice?.Roll ?? Roll;
 
+/**
+ * Coleta os tokens atualmente marcados como alvo pelo usuário (tecla T).
+ */
+export function getTargetedTokens(excludeActorUuid = null) {
+  const raw = Array.from(game.user?.targets ?? []);
+  const lista = [];
+  for (const token of raw) {
+    const targetActor = token?.actor;
+    if (!targetActor || targetActor.type === "dominio") continue;
+    if (excludeActorUuid && targetActor.uuid === excludeActorUuid) continue;
+    const armadura = targetActor.type === "adversario"
+      ? Number(targetActor.system?.armadura ?? 0)
+      : targetActor.type === "personagem"
+        ? Number(targetActor.getResistenciaDano?.() ?? 0)
+        : 0;
+    lista.push({
+      tokenId: token.id,
+      tokenUuid: token.document?.uuid ?? targetActor.uuid,
+      actorUuid: targetActor.uuid,
+      actorId: targetActor.id,
+      name: token.name || targetActor.name,
+      type: targetActor.type,
+      perigo: targetActor.type === "adversario" ? Number(targetActor.system?.perigo ?? 10) : 10,
+      armadura,
+      saude: Number(targetActor.system?.saude?.value ?? 0),
+      saudeMax: Number(targetActor.system?.saude?.max ?? 0),
+      postura: Number(targetActor.system?.postura?.value ?? 0),
+      loucura: Number(targetActor.system?.loucura ?? 0),
+      danoReacao: Number(targetActor.system?.danoReacao ?? 0)
+    });
+  }
+  return lista;
+}
+
 function norm(str = "") {
   return String(str)
     .normalize("NFD")
@@ -166,6 +200,7 @@ export async function executeAehRoll({
   feiticoData = null,
   danoReacaoInimigo = 0,
   loucuraAdversario = 1,
+  alvos = [],
   isRerollVontade = false
 } = {}) {
   const attrObj = AEH.ATRIBUTOS[atributo] ?? AEH.ATRIBUTOS.corpo;
@@ -263,6 +298,7 @@ export async function executeAehRoll({
 
   let efeitoTexto = "";
   let danoTotal = null;
+  let danoFeitico = null;
   let impactoPostura = null;
   let bonusMentalGerado = null;
   let curaGerada = null;
@@ -301,7 +337,8 @@ export async function executeAehRoll({
     }
   } else if (tipoTeste === "feitico") {
     if (sucesso) {
-      efeitoTexto = `Feitiço "${feiticoData?.name || "Arcano"}" conjurado com sucesso! Escala: (1 + Bônus de Poder = ${1 + bonusPoder}) | Dano/Efeito Mente+BP = ${menteTotal + bonusPoder}. ${feiticoData?.system?.descricao || ""}`;
+      danoFeitico = menteTotal + bonusPoder;
+      efeitoTexto = `Feitiço "${feiticoData?.name || "Arcano"}" conjurado com sucesso! Escala: (1 + Bônus de Poder = ${1 + bonusPoder}) | Dano/Efeito Mente+BP = ${danoFeitico}. ${feiticoData?.system?.descricao || ""}`;
     } else {
       efeitoTexto = `Falha na conjuração de "${feiticoData?.name || "Feitiço"}"! Os pontos de Vontade e marcadores arcanos foram consumidos.`;
     }
@@ -372,9 +409,16 @@ export async function executeAehRoll({
   }
 
   const podeGastarVontade = actor?.type === "personagem" && Number(actor.system.vontade?.value ?? 0) > 0;
+  const alvosLista = Array.isArray(alvos) ? alvos : [];
+  const alvosAdversarios = alvosLista.filter((a) => a.type === "adversario");
+  const podeDispararReacaoAlvo = tipoTeste === "ataque" && !sucesso;
+  const ataqueEmArcoMulti = Boolean(ataqueEmArco && danoTotal > 0 && alvosLista.length > 1);
+  const aplicaEnredar = Boolean(tipoTeste === "ataque" && sucesso && armaData?.system?.enredar);
+  const aplicaVeneno = Boolean(tipoTeste === "ataque" && sucesso && armaData?.system?.veneno);
 
   const rollConfig = {
     actorId: actor?.id ?? null,
+    actorUuid: actor?.uuid ?? null,
     titulo,
     atributo,
     pericia: periciaLabel || pericia,
@@ -391,11 +435,13 @@ export async function executeAehRoll({
     armaData: armaData ? { name: armaData.name, system: armaData.system } : null,
     feiticoData: feiticoData ? { name: feiticoData.name, system: feiticoData.system } : null,
     danoReacaoInimigo,
-    loucuraAdversario
+    loucuraAdversario,
+    alvos: alvosLista
   };
 
   const templateData = {
     actorId: actor?.id ?? "",
+    actorUuid: actor?.uuid ?? "",
     actorName: actor?.name ?? "Aventureiro",
     titulo,
     isRerollVontade,
@@ -416,13 +462,20 @@ export async function executeAehRoll({
     bonusPoder,
     efeitoTexto,
     danoTotal,
+    danoFeitico,
     impactoPostura,
     bonusMentalGerado,
     curaGerada,
     danoSofridoDefesa,
     loucuraGanha,
     loucuraRemovida,
-    podeGastarVontade
+    podeGastarVontade,
+    alvos: alvosLista,
+    alvosAdversarios,
+    podeDispararReacaoAlvo,
+    ataqueEmArcoMulti,
+    aplicaEnredar,
+    aplicaVeneno
   };
 
   const content = await renderTpl("systems/aeh/templates/chat/roll-card.hbs", templateData);
@@ -464,10 +517,29 @@ export async function promptAehRollDialog({
   tipoTeste = "padrao",
   arma = null,
   feitico = null,
-  perigoInicial = 10,
-  danoReacaoInimigo = 0,
+  perigoInicial = null,
+  danoReacaoInimigo = null,
   loucuraAdversario = 1
 } = {}) {
+  const alvosMarcados = getTargetedTokens(actor?.uuid ?? null);
+  const alvoPrincipal = alvosMarcados[0] ?? null;
+
+  const perigoSugerido = perigoInicial !== null
+    ? Number(perigoInicial)
+    : alvosMarcados.length > 0
+      ? Math.max(...alvosMarcados.map((a) => Number(a.perigo || 10)))
+      : 10;
+
+  const riscosSugeridos = perigoInicial === null && alvosMarcados.length > 1 && ["ataque", "feitico", "defesa"].includes(tipoTeste)
+    ? alvosMarcados.length - 1
+    : 0;
+
+  const danoReacaoSugerido = danoReacaoInimigo !== null
+    ? Number(danoReacaoInimigo)
+    : tipoTeste === "defesa" && alvoPrincipal?.type === "adversario"
+      ? Number(alvoPrincipal.danoReacao || 4)
+      : 4;
+
   const periciaEncontrada = pericia && actor?.type === "personagem"
     ? actor.findPericiaItem(pericia)
     : null;
@@ -512,6 +584,15 @@ export async function promptAehRollDialog({
       `<option value="${foundry.utils.escapeHTML(nomePericiaAlvo)}" data-possui="false" selected>${foundry.utils.escapeHTML(nomePericiaAlvo)} (Não possui: +0)</option>`
     );
   }
+
+  const alvosHtml = alvosMarcados.length
+    ? `<div class="aeh-dialog-notes aeh-dialog-targets">
+        <strong><i class="fas fa-crosshairs"></i> Alvo(s) Marcado(s) (Tecla T):</strong>
+        <ul>${alvosMarcados
+          .map((t) => `<li><strong>${foundry.utils.escapeHTML(t.name)}</strong> — Perigo ${t.perigo}${t.armadura > 0 ? ` | Armadura ${t.armadura}` : ""} | Saúde ${t.saude}/${t.saudeMax}</li>`)
+          .join("")}</ul>
+      </div>`
+    : "";
 
   const notasHtml = notasModificadores.length
     ? `<div class="aeh-dialog-notes"><strong>Condições / Qualidades detectadas:</strong><ul>${notasModificadores.map((n) => `<li>${n}</li>`).join("")}</ul></div>`
@@ -561,13 +642,14 @@ export async function promptAehRollDialog({
       ? `
       <div class="aeh-dialog-row">
         <label>Dano da Reação do Adversário (se falhar)</label>
-        <input type="number" name="danoReacaoInimigo" value="${danoReacaoInimigo}" min="0" />
+        <input type="number" name="danoReacaoInimigo" value="${danoReacaoSugerido}" min="0" />
       </div>
     `
       : "";
 
   const content = `
     <div class="aeh-roll-dialog">
+      ${alvosHtml}
       ${feiticoInfoHtml}
       ${notasHtml}
       <div class="aeh-dialog-row">
@@ -596,11 +678,11 @@ export async function promptAehRollDialog({
       <div class="aeh-dialog-grid-2">
         <div class="aeh-dialog-row">
           <label>Maior Perigo (Padrão 10)</label>
-          <input type="number" name="perigoBase" value="${perigoInicial}" min="0" max="15" />
+          <input type="number" name="perigoBase" value="${perigoSugerido}" min="0" max="15" />
         </div>
         <div class="aeh-dialog-row">
           <label>Riscos / Inimigos Extras (+1, máx. 15)</label>
-          <input type="number" name="riscosExtras" value="0" min="0" max="15" />
+          <input type="number" name="riscosExtras" value="${riscosSugeridos}" min="0" max="15" />
         </div>
       </div>
       ${hasCuidadoso ? `
@@ -657,7 +739,7 @@ export async function promptAehRollDialog({
           const selSelvagem = Boolean(getVal("ataqueSelvagem")?.checked);
           const selArco = Boolean(getVal("ataqueEmArco")?.checked);
           const selDesarme = Boolean(getVal("desarme")?.checked);
-          const selDanoReacao = Number(getVal("danoReacaoInimigo")?.value ?? danoReacaoInimigo);
+          const selDanoReacao = Number(getVal("danoReacaoInimigo")?.value ?? danoReacaoSugerido);
 
           // Se arma consome munição, reduz 1 disparo
           if (tipoTeste === "ataque" && arma?.system?.usaMunicao && arma.system.municao > 0) {
@@ -686,7 +768,8 @@ export async function promptAehRollDialog({
             armaData: arma,
             feiticoData: feitico,
             danoReacaoInimigo: selDanoReacao,
-            loucuraAdversario
+            loucuraAdversario,
+            alvos: alvosMarcados
           });
         }
       },

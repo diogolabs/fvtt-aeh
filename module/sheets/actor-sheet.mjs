@@ -448,8 +448,7 @@ export class AehPersonagemSheet extends HandlebarsApplicationMixin(ActorSheetV2)
       titulo: `Defesa (${pericia})`,
       atributo: "corpo",
       pericia,
-      tipoTeste: "defesa",
-      danoReacaoInimigo: 4
+      tipoTeste: "defesa"
     });
   }
 

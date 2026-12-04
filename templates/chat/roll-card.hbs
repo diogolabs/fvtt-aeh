@@ -1,4 +1,4 @@
-<div class="aeh-chat-card" data-actor-id="{{actorId}}">
+<div class="aeh-chat-card" data-actor-id="{{actorId}}" data-actor-uuid="{{actorUuid}}">
   <header class="aeh-card-header">
     <h3>{{titulo}}</h3>
     {{#if isRerollVontade}}
@@ -17,6 +17,11 @@
       <span><strong>Dados:</strong> {{modoDadosLabel}}</span>
       <span><strong>Perigo / Dif.:</strong> {{dificuldade}}</span>
     </div>
+    {{#if alvos.length}}
+      <div class="aeh-breakdown-row">
+        <span><strong>Alvo(s):</strong> {{#each alvos}}{{this.name}}{{#unless @last}}, {{/unless}}{{/each}}</span>
+      </div>
+    {{/if}}
     {{#if bonusQualidades}}
       <div class="aeh-breakdown-row"><span><strong>Qualidades:</strong> +{{bonusQualidades}}</span></div>
     {{/if}}
@@ -64,6 +69,95 @@
   {{/if}}
 
   <footer class="aeh-card-actions">
+    {{#if danoTotal}}
+      {{#if ataqueEmArcoMulti}}
+        <button type="button" class="aeh-chat-btn aeh-chat-btn-danger" data-action="aplicarDanoTodosAlvos" data-dano="{{danoTotal}}" title="Aplica {{danoTotal}} de dano em todos os alvos marcados, descontando Armadura/RD">
+          <i class="fas fa-burst"></i> Aplicar {{danoTotal}} Dano em Todos os Alvos
+        </button>
+      {{/if}}
+      {{#if alvos.length}}
+        {{#each alvos}}
+          <button type="button" class="aeh-chat-btn aeh-chat-btn-danger" data-action="aplicarDanoAlvo" data-target-uuid="{{this.actorUuid}}" data-dano="{{../danoTotal}}" title="Desconta Armadura/RD de {{this.name}} automaticamente">
+            <i class="fas fa-heart-broken"></i> Aplicar {{../danoTotal}} Dano em {{this.name}}
+          </button>
+        {{/each}}
+      {{else}}
+        <button type="button" class="aeh-chat-btn aeh-chat-btn-danger" data-action="aplicarDanoAlvo" data-dano="{{danoTotal}}" title="Aplica no token marcado com T ou selecionado, descontando Armadura/RD">
+          <i class="fas fa-heart-broken"></i> Aplicar {{danoTotal}} Dano no Alvo
+        </button>
+      {{/if}}
+    {{/if}}
+
+    {{#if danoFeitico}}
+      {{#if alvos.length}}
+        {{#each alvos}}
+          <button type="button" class="aeh-chat-btn aeh-chat-btn-danger" data-action="aplicarDanoAlvo" data-target-uuid="{{this.actorUuid}}" data-dano="{{../danoFeitico}}" title="Aplica dano arcano (Mente + Bônus de Poder) descontando Armadura/RD">
+            <i class="fas fa-bolt"></i> Aplicar {{../danoFeitico}} Dano Arcano em {{this.name}}
+          </button>
+        {{/each}}
+      {{else}}
+        <button type="button" class="aeh-chat-btn aeh-chat-btn-danger" data-action="aplicarDanoAlvo" data-dano="{{danoFeitico}}" title="Aplica dano arcano no token marcado com T ou selecionado">
+          <i class="fas fa-bolt"></i> Aplicar {{danoFeitico}} Dano Arcano no Alvo
+        </button>
+      {{/if}}
+    {{/if}}
+
+    {{#if impactoPostura}}
+      {{#if alvos.length}}
+        {{#each alvos}}
+          <button type="button" class="aeh-chat-btn aeh-chat-btn-gold" data-action="aplicarPosturaAlvo" data-target-uuid="{{this.actorUuid}}" data-postura="{{../impactoPostura}}" title="Reduz a Postura de {{this.name}}">
+            <i class="fas fa-comments"></i> Reduzir {{../impactoPostura}} Postura em {{this.name}}
+          </button>
+        {{/each}}
+      {{else}}
+        <button type="button" class="aeh-chat-btn aeh-chat-btn-gold" data-action="aplicarPosturaAlvo" data-postura="{{impactoPostura}}" title="Reduz a Postura do token marcado com T ou selecionado">
+          <i class="fas fa-comments"></i> Reduzir {{impactoPostura}} Postura no Alvo
+        </button>
+      {{/if}}
+    {{/if}}
+
+    {{#if aplicaEnredar}}
+      {{#if alvos.length}}
+        {{#each alvos}}
+          <button type="button" class="aeh-chat-btn" data-action="marcarStatusAlvo" data-target-uuid="{{this.actorUuid}}" data-status-id="aeh-enredado" title="Aplica condição Enredado / Preso no token">
+            <i class="fas fa-spider"></i> Marcar Enredado em {{this.name}}
+          </button>
+        {{/each}}
+      {{else}}
+        <button type="button" class="aeh-chat-btn" data-action="marcarStatusAlvo" data-status-id="aeh-enredado" title="Aplica condição Enredado / Preso no token marcado com T ou selecionado">
+          <i class="fas fa-spider"></i> Marcar Enredado no Alvo
+        </button>
+      {{/if}}
+    {{/if}}
+
+    {{#if aplicaVeneno}}
+      {{#if alvos.length}}
+        {{#each alvos}}
+          <button type="button" class="aeh-chat-btn" data-action="marcarStatusAlvo" data-target-uuid="{{this.actorUuid}}" data-status-id="aeh-envenenado" title="Aplica condição Envenenado no token">
+            <i class="fas fa-skull-crossbones"></i> Marcar Envenenado em {{this.name}}
+          </button>
+        {{/each}}
+      {{else}}
+        <button type="button" class="aeh-chat-btn" data-action="marcarStatusAlvo" data-status-id="aeh-envenenado" title="Aplica condição Envenenado no token marcado com T ou selecionado">
+          <i class="fas fa-skull-crossbones"></i> Marcar Envenenado no Alvo
+        </button>
+      {{/if}}
+    {{/if}}
+
+    {{#if podeDispararReacaoAlvo}}
+      {{#if alvosAdversarios.length}}
+        {{#each alvosAdversarios}}
+          <button type="button" class="aeh-chat-btn aeh-chat-btn-danger" data-action="dispararReacaoAlvo" data-target-uuid="{{this.actorUuid}}" title="Dispara a Reação do Adversário diretamente no Chat">
+            <i class="fas fa-bolt"></i> Disparar Reação de {{this.name}}
+          </button>
+        {{/each}}
+      {{else}}
+        <button type="button" class="aeh-chat-btn aeh-chat-btn-danger" data-action="dispararReacaoAlvo" title="Dispara a Reação do Adversário marcado com T ou selecionado">
+          <i class="fas fa-bolt"></i> Disparar Reação do Alvo
+        </button>
+      {{/if}}
+    {{/if}}
+
     {{#if podeGastarVontade}}
       <button type="button" class="aeh-chat-btn" data-action="rerollVontade">
         <i class="fas fa-redo"></i> Gastar 1 Vontade para Rerolar D10

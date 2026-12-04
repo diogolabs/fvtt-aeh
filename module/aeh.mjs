@@ -69,6 +69,32 @@ Hooks.once("init", () => {
     meta: MetaDataModel
   };
 
+  // Iniciativa padrão no Combat Tracker (1D10 + Corpo / Perigo-10 / Porte)
+  CONFIG.Combat.initiative = {
+    formula: "1d10 + @iniciativaBonus",
+    decimals: 0
+  };
+
+  // Efeitos de Status temáticos da Era Hiboriana para overlays em Tokens (v13/v14)
+  const aehStatusEffects = [
+    { id: "aeh-inconsciente", name: "Inconsciente", img: "icons/svg/unconscious.svg" },
+    { id: "aeh-morto", name: "Derrotado / Morto", img: "icons/svg/skull.svg" },
+    { id: "aeh-desmoralizado", name: "Desmoralizado (Postura 0)", img: "icons/svg/downgrade.svg" },
+    { id: "aeh-desmotivado", name: "Desmotivado (Vontade 0)", img: "icons/svg/daze.svg" },
+    { id: "aeh-fome-critica", name: "Fome Crítica (Desvantagem)", img: "icons/svg/degen.svg" },
+    { id: "aeh-loucura-critica", name: "Loucura Crítica (Desvantagem)", img: "icons/svg/terror.svg" },
+    { id: "aeh-enredado", name: "Enredado / Preso", img: "icons/svg/net.svg" },
+    { id: "aeh-envenenado", name: "Envenenado", img: "icons/svg/poison.svg" }
+  ];
+  if (Array.isArray(CONFIG.statusEffects)) {
+    const existingStatusIds = new Set(CONFIG.statusEffects.map((s) => s.id));
+    for (const st of aehStatusEffects) {
+      if (!existingStatusIds.has(st.id)) {
+        CONFIG.statusEffects.push(st);
+      }
+    }
+  }
+
   // Helpers Handlebars
   if (!Handlebars.helpers.eq) Handlebars.registerHelper("eq", (a, b) => a === b);
   if (!Handlebars.helpers.gt) Handlebars.registerHelper("gt", (a, b) => Number(a) > Number(b));
@@ -234,9 +260,115 @@ function refreshLinkedOwnerSheet(donoId) {
   }
 }
 
-Hooks.on("updateActor", (actor) => {
+/**
+ * Configura defaults inteligentes de Prototype Token por tipo de Ator ao criar novos Atores.
+ */
+Hooks.on("preCreateActor", (actor, data) => {
+  const DISPLAY = CONST.TOKEN_DISPLAY_MODES ?? { NONE: 0, OWNER_HOVER: 30, HOVER: 40, ALWAYS: 50 };
+  const DISP = CONST.TOKEN_DISPOSITIONS ?? { HOSTILE: -1, NEUTRAL: 0, FRIENDLY: 1 };
+  const existing = data?.prototypeToken ?? {};
+
+  let defaults = null;
+  if (actor.type === "personagem") {
+    defaults = {
+      actorLink: true,
+      disposition: DISP.FRIENDLY,
+      displayName: DISPLAY.HOVER,
+      displayBars: DISPLAY.ALWAYS,
+      bar1: { attribute: "saude" },
+      bar2: { attribute: "postura" },
+      sight: { enabled: true }
+    };
+  } else if (actor.type === "animal") {
+    defaults = {
+      actorLink: true,
+      disposition: DISP.FRIENDLY,
+      displayName: DISPLAY.HOVER,
+      displayBars: DISPLAY.ALWAYS,
+      bar1: { attribute: "saude" },
+      bar2: { attribute: "postura" },
+      sight: { enabled: true }
+    };
+  } else if (actor.type === "adversario") {
+    defaults = {
+      actorLink: false,
+      disposition: DISP.HOSTILE,
+      displayName: DISPLAY.HOVER,
+      displayBars: DISPLAY.HOVER,
+      bar1: { attribute: "saude" },
+      bar2: { attribute: "postura" }
+    };
+  } else if (actor.type === "dominio") {
+    defaults = {
+      actorLink: true,
+      disposition: DISP.NEUTRAL,
+      displayName: DISPLAY.ALWAYS,
+      displayBars: DISPLAY.NONE
+    };
+  }
+
+  if (defaults) {
+    actor.updateSource({
+      prototypeToken: foundry.utils.mergeObject(defaults, existing, { inplace: false })
+    });
+  }
+});
+
+/**
+ * Sincroniza automaticamente overlays e ícones de status nos tokens conforme Saúde, Postura, Vontade, Fome e Loucura.
+ */
+const _syncingStatusActors = new Set();
+export async function syncActorTokenStatuses(actor) {
+  if (!actor || actor.type === "dominio" || typeof actor.toggleStatusEffect !== "function") return;
+  const key = actor.uuid || actor.id;
+  if (!key || _syncingStatusActors.has(key)) return;
+
+  _syncingStatusActors.add(key);
+  try {
+    const sys = actor.system;
+    const desired = {};
+
+    if (actor.type === "personagem") {
+      const morto = Boolean(sys.mortoFome || sys.mortoLoucura);
+      desired["aeh-morto"] = { active: morto, overlay: true };
+      desired["aeh-inconsciente"] = { active: Boolean(sys.inconsciente && !morto), overlay: true };
+      desired["aeh-desmoralizado"] = { active: Boolean(sys.desmoralizado), overlay: false };
+      desired["aeh-desmotivado"] = { active: Boolean(sys.desmotivado), overlay: false };
+      desired["aeh-fome-critica"] = { active: Boolean(sys.fomeCritica && !sys.mortoFome), overlay: false };
+      desired["aeh-loucura-critica"] = { active: Boolean(sys.loucuraCritica && !sys.mortoLoucura), overlay: false };
+    } else if (actor.type === "adversario") {
+      desired["aeh-morto"] = { active: Boolean(sys.derrotadoSaude), overlay: true };
+      desired["aeh-desmoralizado"] = { active: Boolean(sys.derrotadoPostura), overlay: false };
+      desired["aeh-desmotivado"] = { active: Boolean(sys.derrotadoVontade), overlay: false };
+    } else if (actor.type === "animal") {
+      desired["aeh-inconsciente"] = { active: Boolean(sys.derrotadoSaude), overlay: true };
+      desired["aeh-desmoralizado"] = { active: Boolean(sys.derrotadoPostura), overlay: false };
+      desired["aeh-desmotivado"] = { active: Boolean(sys.derrotadoVontade), overlay: false };
+    }
+
+    for (const [statusId, cfg] of Object.entries(desired)) {
+      const hasNow = Boolean(actor.statuses?.has(statusId));
+      if (hasNow !== cfg.active) {
+        await actor.toggleStatusEffect(statusId, { active: cfg.active, overlay: cfg.overlay });
+      }
+    }
+  } catch (err) {
+    console.warn("AEH | Aviso ao sincronizar status de token:", err);
+  } finally {
+    _syncingStatusActors.delete(key);
+  }
+}
+
+Hooks.on("updateActor", (actor, changed, options, userId) => {
   if (actor.type === "personagem") refreshLinkedDominios(actor.id);
   if (actor.type === "animal" && actor.system?.donoId) refreshLinkedOwnerSheet(actor.system.donoId);
+
+  if (game.user?.id === userId && changed?.system) {
+    const touched = ["saude", "postura", "vontade", "fome", "loucura", "atributos"].some((k) => k in changed.system);
+    if (touched) {
+      syncActorTokenStatuses(actor);
+    }
+  }
 });
 
 Hooks.on("deleteActor", (actor) => {
@@ -285,6 +417,22 @@ Hooks.on("updateItem", async (item, changed, options, userId) => {
 });
 
 /**
+ * Resolve uma lista de Atores-alvo a partir de um UUID salvo no card, dos tokens marcados com T
+ * ou dos tokens atualmente selecionados no canvas.
+ */
+async function resolveTargetActors(targetUuid = null) {
+  if (targetUuid) {
+    const doc = await fromUuid(targetUuid);
+    const resolved = doc?.actor ?? doc;
+    return resolved ? [resolved] : [];
+  }
+  const targeted = Array.from(game.user?.targets ?? []).map((t) => t?.actor).filter(Boolean);
+  if (targeted.length > 0) return targeted;
+  const controlled = (canvas?.tokens?.controlled ?? []).map((t) => t?.actor).filter(Boolean);
+  return controlled;
+}
+
+/**
  * Listeners interativos nos Cards de Chat (Foundry v13/v14 — renderChatMessageHTML)
  */
 function bindChatCardListeners(message, htmlElement) {
@@ -299,8 +447,16 @@ function bindChatCardListeners(message, htmlElement) {
       ev.preventDefault();
       const action = btn.dataset.action;
       const card = btn.closest(".aeh-chat-card");
+      const actorUuid = card?.dataset?.actorUuid;
       const actorId = card?.dataset?.actorId || message.speaker?.actor;
-      const actor = game.actors?.get(actorId) || canvas?.tokens?.controlled?.[0]?.actor || game.user?.character;
+      let actor = null;
+      if (actorUuid) {
+        const doc = await fromUuid(actorUuid);
+        actor = doc?.actor ?? doc;
+      }
+      if (!actor) {
+        actor = game.actors?.get(actorId) || canvas?.tokens?.controlled?.[0]?.actor || game.user?.character;
+      }
       const getPlayerActor = () =>
         canvas?.tokens?.controlled?.[0]?.actor?.type === "personagem"
           ? canvas.tokens.controlled[0].actor
@@ -313,6 +469,83 @@ function bindChatCardListeners(message, htmlElement) {
           return;
         }
         await actor.gastarVontadeParaRerolar(rollConfig);
+      } else if (action === "aplicarDanoAlvo") {
+        const alvos = await resolveTargetActors(btn.dataset.targetUuid || null);
+        if (!alvos.length) {
+          ui.notifications.warn("Marque um alvo com a tecla T ou selecione um token na mesa para aplicar o dano.");
+          return;
+        }
+        const dano = Number(btn.dataset.dano || 0);
+        const fonte = btn.dataset.fonte || actor?.name || "";
+        for (const alvo of alvos) {
+          if (!alvo.isOwner && !game.user?.isGM) {
+            ui.notifications.warn(`Sem permissão para aplicar dano diretamente em ${alvo.name}. Peça ao Mestre.`);
+            continue;
+          }
+          await alvo.aplicarDanoRecebido(dano, { fonte });
+        }
+      } else if (action === "aplicarDanoTodosAlvos") {
+        const savedAlvos = message.flags?.aeh?.rollConfig?.alvos ?? [];
+        const dano = Number(btn.dataset.dano || 0);
+        const fonte = actor?.name || "Ataque em Arco";
+        const targets = [];
+        for (const entry of savedAlvos) {
+          if (!entry?.actorUuid) continue;
+          const doc = await fromUuid(entry.actorUuid);
+          const resolved = doc?.actor ?? doc;
+          if (resolved) targets.push(resolved);
+        }
+        if (!targets.length) {
+          ui.notifications.warn("Nenhum alvo encontrado na cena para aplicar o dano em área.");
+          return;
+        }
+        for (const alvo of targets) {
+          if (!alvo.isOwner && !game.user?.isGM) {
+            ui.notifications.warn(`Sem permissão para aplicar dano diretamente em ${alvo.name}. Peça ao Mestre.`);
+            continue;
+          }
+          await alvo.aplicarDanoRecebido(dano, { fonte });
+        }
+      } else if (action === "aplicarPosturaAlvo") {
+        const alvos = await resolveTargetActors(btn.dataset.targetUuid || null);
+        if (!alvos.length) {
+          ui.notifications.warn("Marque um alvo com a tecla T ou selecione um token na mesa para reduzir a Postura.");
+          return;
+        }
+        const postura = Number(btn.dataset.postura || 0);
+        const fonte = actor?.name || "";
+        for (const alvo of alvos) {
+          if (!alvo.isOwner && !game.user?.isGM) {
+            ui.notifications.warn(`Sem permissão para alterar a Postura de ${alvo.name}. Peça ao Mestre.`);
+            continue;
+          }
+          await alvo.aplicarDanoPostura(postura, { fonte });
+        }
+      } else if (action === "marcarStatusAlvo") {
+        const statusId = btn.dataset.statusId;
+        const alvos = await resolveTargetActors(btn.dataset.targetUuid || null);
+        if (!statusId || !alvos.length) {
+          ui.notifications.warn("Marque um alvo com a tecla T ou selecione um token na mesa.");
+          return;
+        }
+        for (const alvo of alvos) {
+          if (!alvo.isOwner && !game.user?.isGM) {
+            ui.notifications.warn(`Sem permissão para alterar condições de ${alvo.name}.`);
+            continue;
+          }
+          await alvo.toggleStatusEffect(statusId, { active: true });
+          ui.notifications.info(`Condição aplicada em ${alvo.name}.`);
+        }
+      } else if (action === "dispararReacaoAlvo") {
+        const alvos = await resolveTargetActors(btn.dataset.targetUuid || null);
+        const adversarios = alvos.filter((a) => a.type === "adversario");
+        if (!adversarios.length) {
+          ui.notifications.warn("Marque um Adversário com a tecla T ou selecione o token dele para disparar a Reação.");
+          return;
+        }
+        for (const adv of adversarios) {
+          await adv.dispararReacaoAdversario();
+        }
       } else if (action === "salvarBonusMental") {
         if (!actor) return;
         const bonus = Number(btn.dataset.bonus || 0);

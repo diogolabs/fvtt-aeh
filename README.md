@@ -10,6 +10,7 @@ Implementação dedicada do RPG **Aventuras na Era Hiboriana** (*101 Games*, bas
   - **Qualidades modulares** (todas as **60 Qualidades** do livro base no compêndio) com detecção automática em rolagens.
   - **Sistema completo de Feitiçaria:** conjuração integrada com cálculo de limite inicial (`Mente` ou `2× Mente`), desconto automático de **Vontade** (com suporte a *Dom Sobrenatural* e Artefatos como *Cajado Mágico* / *Anel da Serpente*), e aplicação automática de marcadores de **Fome** e **Loucura**.
   - **Combate, Armas, Armaduras, Artefatos & Alquimia:** suporte às características especiais (*Agarrar, Enredar, Retorno, Veneno, Desajeitada, Combate Corpo +1*), controle de munição (10 disparos), Danos Diversos (Tabela 7), Ofícios (Itens, Veículos, Poções, Venenos, Artefatos, Caça) e Armadilhas.
+  - **Tokens, Alvo (`T`), Encontros & Overlays de Status:** marcação de alvos com preenchimento automático de Perigo/Inimigos Extras, aplicação de dano à Saúde (descontando Armadura/RD) e redução de Postura em 1 clique pelo Chat (incluindo *Ataque em Arco* multi-alvo e tokens desvinculados), disparo direto de Reação do Adversário ao falhar no ataque, iniciativa configurada no Combat Tracker (`1D10 + @iniciativaBonus`), defaults automáticos de `prototypeToken` e overlays de status automáticos nos tokens.
   - **Equipamentos divididos em 4 seções:** **Consumíveis** (com botão *Usar* e remoção automática de Fome para alimentos), **Animais** (gera automaticamente uma ficha de Companheiro Animal com permissão `OWNER` para o jogador), **Vestuário** (com controle de uso) e **Itens**.
   - **Economia, Evolução & Campanha:** Moedas Iniciais (`Mente × 100`), ações hiborianas, evolução por XP (Atributo 20, Perícia 15, Qualidade 20, **Feitiço 10**), Metas, Aventuras e Passado.
 - **Ficha de Companheiro Animal (`animal`):**
@@ -31,11 +32,11 @@ No menu **Game Systems → Install System → Manifest URL** do Foundry VTT, col
 
 - **Foundry VTT v14 (Release v14):**
   ```text
-  https://github.com/diogolabs/fvtt-aeh/releases/download/v1.2.1-v14/system.json
+  https://github.com/diogolabs/fvtt-aeh/releases/download/v1.3.0-v14/system.json
   ```
 - **Foundry VTT v13 (Release v13):**
   ```text
-  https://github.com/diogolabs/fvtt-aeh/releases/download/v1.2.1-v13/system.json
+  https://github.com/diogolabs/fvtt-aeh/releases/download/v1.3.0-v13/system.json
   ```
 - **Manifesto Universal (`main` — v13 e v14):**
   ```text
