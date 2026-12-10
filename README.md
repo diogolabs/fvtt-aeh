@@ -32,11 +32,11 @@ No menu **Game Systems → Install System → Manifest URL** do Foundry VTT, col
 
 - **Foundry VTT v14 (Release v14):**
   ```text
-  https://github.com/diogolabs/fvtt-aeh/releases/download/v1.4.0-v14/system.json
+  https://github.com/diogolabs/fvtt-aeh/releases/download/v1.4.1-v14/system.json
   ```
 - **Foundry VTT v13 (Release v13):**
   ```text
-  https://github.com/diogolabs/fvtt-aeh/releases/download/v1.4.0-v13/system.json
+  https://github.com/diogolabs/fvtt-aeh/releases/download/v1.4.1-v13/system.json
   ```
 - **Manifesto Universal (`main` — v13 e v14):**
   ```text
