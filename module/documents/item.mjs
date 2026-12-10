@@ -50,6 +50,12 @@ export class AehItem extends Item {
       detalhes = `<p><strong>${sys.categoria === "alquimia" ? "Alquimia / Lótus" : "Artefato de Poder"}</strong> | <strong>Valor:</strong> ${foundry.utils.escapeHTML(sys.custo || "-")}${sys.cargas > 0 ? ` | <strong>Cargas:</strong> ${sys.cargas}` : ""}</p>`;
     } else if (this.type === "armadilha") {
       detalhes = `<p><strong>Efeito:</strong> ${AEH.EFEITOS_ARMADILHA[sys.efeito]?.label || sys.efeito} (Bônus de Poder: +${sys.bonusPoder})</p>`;
+    } else if (this.type === "reacao") {
+      const attrLabel = AEH.ATRIBUTOS[sys.atributoDefesa]?.label || sys.atributoDefesa || "Corpo";
+      const testeTxt = sys.exigeTeste
+        ? (sys.periciaDefesa ? `${attrLabel} (${sys.periciaDefesa})` : `${attrLabel}`)
+        : "Sem teste de defesa";
+      detalhes = `<p><strong>Dado:</strong> ${foundry.utils.escapeHTML(sys.dado || "1d10")} | <strong>Faixa:</strong> ${foundry.utils.escapeHTML(sys.faixa || "1-10")} | <strong>Dano:</strong> ${Number(sys.dano || 0)} | <strong>Defesa:</strong> ${foundry.utils.escapeHTML(testeTxt)}</p>`;
     }
 
     const content = `

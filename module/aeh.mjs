@@ -12,10 +12,12 @@ import {
   EquipamentoDataModel,
   ArtefatoDataModel,
   ArmadilhaDataModel,
-  MetaDataModel
+  MetaDataModel,
+  ReacaoDataModel
 } from "./data-models.mjs";
 import { AehActor } from "./documents/actor.mjs";
 import { AehItem } from "./documents/item.mjs";
+import { AehCombat, enhanceCombatTrackerHTML } from "./documents/combat.mjs";
 import { AehPersonagemSheet, AehAdversarioSheet, AehDominioSheet, AehAnimalSheet } from "./sheets/actor-sheet.mjs";
 import { AehItemSheet } from "./sheets/item-sheet.mjs";
 import { AehOracleApp } from "./apps/oracle-dialog.mjs";
@@ -48,6 +50,7 @@ Hooks.once("init", () => {
   // Classes de Documento
   CONFIG.Actor.documentClass = AehActor;
   CONFIG.Item.documentClass = AehItem;
+  CONFIG.Combat.documentClass = AehCombat;
 
   // DataModels (Foundry VTT v13 & v14)
   CONFIG.Actor.dataModels = {
@@ -66,14 +69,19 @@ Hooks.once("init", () => {
     equipamento: EquipamentoDataModel,
     artefato: ArtefatoDataModel,
     armadilha: ArmadilhaDataModel,
-    meta: MetaDataModel
+    meta: MetaDataModel,
+    reacao: ReacaoDataModel
   };
 
-  // Iniciativa padrão no Combat Tracker (1D10 + Corpo / Perigo-10 / Porte)
-  CONFIG.Combat.initiative = {
-    formula: "1d10 + @iniciativaBonus",
-    decimals: 0
-  };
+  // Configuração de Reação Automática do Adversário ao falhar no ataque
+  game.settings.register("aeh", "reacaoAutomatica", {
+    name: "Reação Automática do Adversário ao Falhar Ataque",
+    hint: "Quando ativado, se um ataque falhar contra um Adversário marcado como alvo (tecla T), a Reação do Adversário é rolada e publicada automaticamente no Chat.",
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: true
+  });
 
   // Efeitos de Status temáticos da Era Hiboriana para overlays em Tokens (v13/v14)
   const aehStatusEffects = [
@@ -124,7 +132,7 @@ Hooks.once("init", () => {
       label: "AEH.SheetAnimal"
     });
     DocumentSheetConfig.registerSheet(Item, "aeh", AehItemSheet, {
-      types: ["pericia", "qualidade", "feitico", "arma", "armadura", "equipamento", "artefato", "armadilha", "meta"],
+      types: ["pericia", "qualidade", "feitico", "arma", "armadura", "equipamento", "artefato", "armadilha", "meta", "reacao"],
       makeDefault: true,
       label: "AEH.SheetItem"
     });
@@ -153,7 +161,7 @@ Hooks.once("init", () => {
       label: "AEH.SheetAnimal"
     });
     ItemsCollection.registerSheet("aeh", AehItemSheet, {
-      types: ["pericia", "qualidade", "feitico", "arma", "armadura", "equipamento", "artefato", "armadilha", "meta"],
+      types: ["pericia", "qualidade", "feitico", "arma", "armadura", "equipamento", "artefato", "armadilha", "meta", "reacao"],
       makeDefault: true,
       label: "AEH.SheetItem"
     });
@@ -543,8 +551,9 @@ function bindChatCardListeners(message, htmlElement) {
           ui.notifications.warn("Marque um Adversário com a tecla T ou selecione o token dele para disparar a Reação.");
           return;
         }
+        const ataqueSelvagem = Boolean(message.flags?.aeh?.rollConfig?.ataqueSelvagem);
         for (const adv of adversarios) {
-          await adv.dispararReacaoAdversario();
+          await adv.dispararReacaoAdversario({ atacante: actor, ataqueSelvagem });
         }
       } else if (action === "salvarBonusMental") {
         if (!actor) return;
@@ -568,8 +577,29 @@ function bindChatCardListeners(message, htmlElement) {
         const alvo = getPlayerActor();
         if (!alvo) return;
         await alvo.alterarMarcador("loucura", -Number(btn.dataset.loucura || 1), "Tratamento");
+      } else if (action === "sofrerDanoSelvagem") {
+        let defensor = null;
+        if (btn.dataset.atacanteUuid) {
+          const doc = await fromUuid(btn.dataset.atacanteUuid);
+          defensor = doc?.actor ?? doc;
+        }
+        if (!defensor) defensor = getPlayerActor();
+        if (!defensor) {
+          ui.notifications.warn("Selecione um Personagem para aplicar o dano da Reação!");
+          return;
+        }
+        await defensor.aplicarDanoRecebido(Number(btn.dataset.dano || 0), {
+          fonte: btn.dataset.nome || "Reação (Ataque Selvagem)"
+        });
       } else if (action === "defenderReacao") {
-        const defensor = getPlayerActor();
+        let defensor = null;
+        if (btn.dataset.atacanteUuid) {
+          const doc = await fromUuid(btn.dataset.atacanteUuid);
+          defensor = doc?.actor ?? doc;
+        }
+        if (!defensor || defensor.type !== "personagem") {
+          defensor = getPlayerActor();
+        }
         if (!defensor) {
           ui.notifications.warn("Selecione um Personagem para rolar a Defesa!");
           return;
@@ -578,7 +608,7 @@ function bindChatCardListeners(message, htmlElement) {
           actor: defensor,
           titulo: `Defesa contra ${btn.dataset.nome || "Adversário"}`,
           atributo: btn.dataset.atributo || "corpo",
-          pericia: btn.dataset.pericia || "Combate Corporal",
+          pericia: btn.dataset.pericia ?? "",
           tipoTeste: "defesa",
           perigoInicial: Number(btn.dataset.perigo || 10),
           danoReacaoInimigo: Number(btn.dataset.dano || 4)
@@ -605,6 +635,10 @@ function bindChatCardListeners(message, htmlElement) {
 
 Hooks.on("renderChatMessageHTML", (message, html) => {
   bindChatCardListeners(message, html);
+});
+
+Hooks.on("renderCombatTracker", (app, html) => {
+  enhanceCombatTrackerHTML(app, html);
 });
 
 /**

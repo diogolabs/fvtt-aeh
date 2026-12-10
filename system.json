@@ -2,7 +2,7 @@
   "id": "aeh",
   "title": "Aventuras na Era Hiboriana",
   "description": "Sistema de RPG Aventuras na Era Hiboriana (101 Games — baseado nos contos de Robert E. Howard) para Foundry VTT v13 e v14. Inclui fichas de Personagem (com Fome, Loucura e Feitiçaria), Adversário e Domínio de Terras, compêndios completos do livro base, Oráculo, Aventuras, Viagens e Combate em Massa.",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "compatibility": {
     "minimum": "13",
     "verified": "14",
@@ -78,6 +78,9 @@
         "htmlFields": ["descricao"]
       },
       "meta": {
+        "htmlFields": ["descricao"]
+      },
+      "reacao": {
         "htmlFields": ["descricao"]
       }
     }
@@ -198,7 +201,6 @@
     "distance": 1,
     "units": "km"
   },
-  "initiative": "1d10 + @iniciativaBonus",
   "primaryTokenAttribute": "saude",
   "secondaryTokenAttribute": "postura"
 }

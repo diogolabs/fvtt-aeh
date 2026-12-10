@@ -53,13 +53,13 @@
             <option value="sobrenatural" {{#if (eq system.categoria 'sobrenatural')}}selected{{/if}}>Poder Sobrenatural</option>
           </select>
         </div>
-        <div class="aeh-adv-inline-field" style="max-width:95px;">
+        <div class="aeh-adv-inline-field" style="max-width:90px;">
           <label>Armadura</label>
           <input type="number" name="system.armadura" value="{{system.armadura}}" min="0" />
         </div>
-        <div class="aeh-adv-inline-field" style="max-width:105px;">
-          <label>Dano Reação</label>
-          <input type="number" name="system.danoReacao" value="{{system.danoReacao}}" min="0" />
+        <div class="aeh-adv-inline-field" style="max-width:95px;" title="Dado rolado ao sortear entre múltiplas reações (padrão 1d10)">
+          <label>Dado Reação</label>
+          <input type="text" name="system.dadoReacao" value="{{system.dadoReacao}}" placeholder="1d10" />
         </div>
         <button type="button" class="aeh-btn aeh-btn-gold" data-action="dispararReacao">
           <i class="fas fa-bolt"></i> Disparar Reação
@@ -70,35 +70,63 @@
 
   <!-- CAMPOS DETALHADOS NO PERGAMINHO -->
   <section class="aeh-sheet-body">
+    <!-- LISTA DE REAÇÕES (ITENS ARRASTÁVEIS) -->
     <div class="aeh-panel">
-      <div class="aeh-grid-2">
-        <div class="aeh-form-group">
-          <label>Perícia de Defesa Padrão</label>
-          <select name="system.periciaDefesa">
-            <option value="Combate Corporal" {{#if (eq system.periciaDefesa 'Combate Corporal')}}selected{{/if}}>Combate Corporal</option>
-            <option value="Combate à Distância" {{#if (eq system.periciaDefesa 'Combate à Distância')}}selected{{/if}}>Combate à Distância</option>
-            <option value="Sobrevivência" {{#if (eq system.periciaDefesa 'Sobrevivência')}}selected{{/if}}>Sobrevivência</option>
-          </select>
+      <div class="aeh-panel-header">
+        <h3><i class="fas fa-bolt"></i> Reações do Adversário</h3>
+        <button type="button" class="aeh-btn aeh-btn-xs aeh-btn-primary" data-action="criarReacao">
+          <i class="fas fa-plus"></i> Nova Reação
+        </button>
+      </div>
+
+      {{#if reacoes.length}}
+        <div class="aeh-reacoes-list">
+          {{#each reacoes}}
+            <div class="aeh-reacao-row" data-item-id="{{this.id}}">
+              <div class="aeh-reacao-main">
+                <div class="aeh-reacao-title-line">
+                  <img src="{{this.img}}" alt="{{this.name}}" class="aeh-reacao-icon" />
+                  <strong>{{this.name}}</strong>
+                  <span class="aeh-mini-tag tag-gold" title="Faixa / valores no dado {{this.system.dado}}">{{this.system.faixa}} ({{this.system.dado}})</span>
+                  {{#if (gt this.system.dano 0)}}
+                    <span class="aeh-mini-tag tag-crimson">Dano {{this.system.dano}}</span>
+                  {{/if}}
+                  <span class="aeh-mini-tag">{{this.testeResumo}}</span>
+                </div>
+                {{#if this.system.descricao}}
+                  <div class="aeh-reacao-desc">{{this.system.descricao}}</div>
+                {{/if}}
+              </div>
+              <div class="aeh-reacao-actions">
+                <button type="button" class="aeh-btn aeh-btn-xs aeh-btn-primary" data-action="dispararReacaoItem" data-item-id="{{this.id}}" title="Disparar esta reação diretamente no Chat">
+                  <i class="fas fa-bolt"></i>
+                </button>
+                <button type="button" class="aeh-btn aeh-btn-xs" data-action="editItem" data-item-id="{{this.id}}" title="Editar Reação">
+                  <i class="fas fa-edit"></i>
+                </button>
+                <button type="button" class="aeh-btn aeh-btn-xs aeh-btn-danger" data-action="deleteItem" data-item-id="{{this.id}}" title="Remover Reação">
+                  <i class="fas fa-trash"></i>
+                </button>
+              </div>
+            </div>
+          {{/each}}
         </div>
-        <div class="aeh-form-group">
-          <label>Fraquezas (Prata, Fogo, Luz do Sol...)</label>
-          <input type="text" name="system.fraqueza" value="{{system.fraqueza}}" placeholder="Ex: Prata (+2 de dano extra)" />
-        </div>
+      {{else}}
+        <p class="aeh-hint">
+          Nenhuma Reação cadastrada ainda. Clique em <strong>+ Nova Reação</strong> ou arraste um Item do tipo <em>Reação (Adversário)</em> para esta ficha.
+        </p>
+      {{/if}}
+    </div>
+
+    <div class="aeh-panel" style="margin-top:8px;">
+      <div class="aeh-form-group">
+        <label>Fraquezas (Prata, Fogo, Luz do Sol...)</label>
+        <input type="text" name="system.fraqueza" value="{{system.fraqueza}}" placeholder="Ex: Prata (+2 de dano extra)" />
       </div>
 
       <div class="aeh-form-group" style="margin-top:8px;">
         <label>Habilidades Passivas / Especiais</label>
         <textarea name="system.habilidades" rows="2" placeholder="Imortal, Incorpóreo, Silencioso, Capangas...">{{system.habilidades}}</textarea>
-      </div>
-
-      <div class="aeh-form-group" style="margin-top:8px;">
-        <label>Ataque (Reação Padrão)</label>
-        <textarea name="system.ataqueReacao" rows="2">{{system.ataqueReacao}}</textarea>
-      </div>
-
-      <div class="aeh-form-group" style="margin-top:8px;">
-        <label>Tabela Aleatória de Reações 1D10 (Opcional — 1 linha por faixa: <code>min-max|Descrição|Dano|Perícia</code>)</label>
-        <textarea name="system.reacoesTabela" rows="3" placeholder="1-6|Picada venenosa causa 6 de dano.|6|Combate Corporal&#10;7-10|Teia prende o alvo.|0|Corpo">{{system.reacoesTabela}}</textarea>
       </div>
 
       <div class="aeh-form-group" style="margin-top:8px;">

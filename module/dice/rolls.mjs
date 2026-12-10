@@ -480,7 +480,7 @@ export async function executeAehRoll({
 
   const content = await renderTpl("systems/aeh/templates/chat/roll-card.hbs", templateData);
 
-  return ChatMessage.create({
+  const chatMsg = await ChatMessage.create({
     author: game.user.id,
     speaker: ChatMessage.getSpeaker({ actor }),
     content,
@@ -503,6 +503,21 @@ export async function executeAehRoll({
       }
     }
   });
+
+  // Reação Automática do(s) Adversário(s) ao falhar no ataque (regra oficial de AEH)
+  const autoReacaoAtiva = game.settings?.get("aeh", "reacaoAutomatica") !== false;
+  if (podeDispararReacaoAlvo && autoReacaoAtiva && alvosAdversarios.length > 0) {
+    for (const entry of alvosAdversarios) {
+      if (!entry?.actorUuid) continue;
+      const doc = await fromUuid(entry.actorUuid);
+      const adv = doc?.actor ?? doc;
+      if (adv?.type === "adversario" && typeof adv.dispararReacaoAdversario === "function") {
+        await adv.dispararReacaoAdversario({ atacante: actor, ataqueSelvagem });
+      }
+    }
+  }
+
+  return chatMsg;
 }
 
 /**
@@ -706,6 +721,7 @@ export async function promptAehRollDialog({
 
   return DialogV2.wait({
     window: { title: `${titulo} — ${actor?.name ?? "Era Hiboriana"}` },
+    position: { width: 460 },
     classes: ["aeh", "themed", "theme-light", "aeh-dialog"],
     content,
     render: (event, dialog) => {

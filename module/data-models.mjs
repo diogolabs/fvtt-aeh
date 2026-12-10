@@ -99,6 +99,7 @@ export class AdversarioDataModel extends TypeDataModel {
       fraqueza: new fields.StringField({ initial: "" }),
       danoReacao: new fields.NumberField({ required: true, integer: true, initial: 4, min: 0 }),
       periciaDefesa: new fields.StringField({ initial: "Combate Corporal" }),
+      dadoReacao: new fields.StringField({ initial: "1d10" }),
       ataqueReacao: new fields.StringField({
         initial: "Caso o alvo falhe em um teste de Corpo (Combate Corporal), o Adversário causa 4 de dano a sua Saúde."
       }),
@@ -353,6 +354,23 @@ export class MetaDataModel extends TypeDataModel {
     return {
       tipo: new fields.StringField({ initial: "meta" }),
       concluida: new fields.BooleanField({ initial: false }),
+      descricao: new fields.HTMLField({ initial: "" })
+    };
+  }
+}
+
+/**
+ * Reação de Adversário (Item arrastável para fichas de Adversário com faixa de dado, dano e teste de defesa)
+ */
+export class ReacaoDataModel extends TypeDataModel {
+  static defineSchema() {
+    return {
+      dado: new fields.StringField({ initial: "1d10" }),
+      faixa: new fields.StringField({ initial: "1-10" }), // ex: "1-6", "7-10", "10", "1, 3, 5", "1-3, 8-10"
+      dano: new fields.NumberField({ required: true, integer: true, initial: 4, min: 0 }),
+      exigeTeste: new fields.BooleanField({ initial: true }),
+      atributoDefesa: new fields.StringField({ initial: "corpo" }), // corpo | espirito | mente
+      periciaDefesa: new fields.StringField({ initial: "Combate Corporal" }), // vazio = apenas Atributo
       descricao: new fields.HTMLField({ initial: "" })
     };
   }

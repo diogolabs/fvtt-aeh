@@ -604,12 +604,16 @@ export class AehPersonagemSheet extends HandlebarsApplicationMixin(ActorSheetV2)
 export class AehAdversarioSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static DEFAULT_OPTIONS = {
     classes: ["aeh", "themed", "theme-light", "sheet", "actor", "adversario"],
-    position: { width: 620, height: 600 },
+    position: { width: 650, height: 640 },
     window: { resizable: true },
     form: { submitOnChange: true, closeOnSubmit: false },
     actions: {
       editImage: AehAdversarioSheet.#onEditImage,
-      dispararReacao: AehAdversarioSheet.#onDispararReacao
+      dispararReacao: AehAdversarioSheet.#onDispararReacao,
+      dispararReacaoItem: AehAdversarioSheet.#onDispararReacaoItem,
+      criarReacao: AehAdversarioSheet.#onCriarReacao,
+      editItem: AehAdversarioSheet.#onEditItem,
+      deleteItem: AehAdversarioSheet.#onDeleteItem
     }
   };
 
@@ -622,7 +626,22 @@ export class AehAdversarioSheet extends HandlebarsApplicationMixin(ActorSheetV2)
 
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
-    return { ...context, actor: this.document, system: this.document.system };
+    const reacoes = this.document.items
+      .filter((i) => i.type === "reacao")
+      .map((item) => {
+        const attrLabel = AEH.ATRIBUTOS[item.system.atributoDefesa]?.label || item.system.atributoDefesa || "Corpo";
+        const testeResumo = item.system.exigeTeste
+          ? (item.system.periciaDefesa ? `${attrLabel} (${item.system.periciaDefesa})` : attrLabel)
+          : "Sem teste";
+        return {
+          id: item.id,
+          name: item.name,
+          img: item.img,
+          system: item.system,
+          testeResumo
+        };
+      });
+    return { ...context, actor: this.document, system: this.document.system, reacoes };
   }
 
   _onRender(context, options) {
@@ -636,6 +655,43 @@ export class AehAdversarioSheet extends HandlebarsApplicationMixin(ActorSheetV2)
 
   static async #onDispararReacao() {
     return this.document.dispararReacaoAdversario();
+  }
+
+  static async #onDispararReacaoItem(event, target) {
+    const itemId = target.dataset.itemId;
+    if (!itemId) return;
+    return this.document.dispararReacaoAdversario({ reacaoId: itemId });
+  }
+
+  static async #onCriarReacao() {
+    const dado = this.document.system.dadoReacao || "1d10";
+    const item = await Item.create(
+      {
+        name: "Nova Reação",
+        type: "reacao",
+        img: "icons/svg/sword.svg",
+        system: {
+          dado,
+          faixa: "1-10",
+          dano: Number(this.document.system.danoReacao || 4),
+          exigeTeste: true,
+          atributoDefesa: "corpo",
+          periciaDefesa: this.document.system.periciaDefesa || "Combate Corporal",
+          descricao: ""
+        }
+      },
+      { parent: this.document }
+    );
+    item?.sheet?.render({ force: true });
+  }
+
+  static async #onEditItem(event, target) {
+    this.document.items.get(target.dataset.itemId)?.sheet?.render({ force: true });
+  }
+
+  static async #onDeleteItem(event, target) {
+    const item = this.document.items.get(target.dataset.itemId);
+    if (item) await item.delete();
   }
 }
 

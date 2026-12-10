@@ -11,13 +11,61 @@ function normalizeStr(str = "") {
     .trim();
 }
 
-export class AehActor extends Actor {
-  /** @override */
-  getRollData() {
-    const data = super.getRollData();
-    data.iniciativaBonus = Number(this.system?.iniciativaBonus ?? 0);
-    return data;
+/**
+ * Extrai a quantidade de faces de uma fórmula simples de dado (ex: "1d10" -> 10, "1d6" -> 6).
+ */
+function getDieFaces(formula = "1d10") {
+  const m = String(formula || "1d10").match(/d(\d+)/i);
+  return m ? Math.max(2, Number(m[1])) : 10;
+}
+
+/**
+ * Verifica se o resultado rolado corresponde à faixa/valores configurados numa Reação.
+ * Aceita: "1-6", "7-10", "8-0" (0 = 10 em 1d10), "10", "0", "1, 3, 5", "1-3, 7, 9-10", "*" ou vazio.
+ */
+export function matchesReactionRange(valor, faixaStr = "", faces = 10) {
+  const raw = String(faixaStr || "").trim();
+  if (!raw || raw === "*") return true;
+
+  const parseNum = (s) => {
+    const n = Number(String(s).trim());
+    if (Number.isNaN(n)) return null;
+    if (n === 0 && faces === 10) return 10;
+    return n;
+  };
+
+  const tokens = raw.split(/[,;]+/).map((t) => t.trim()).filter(Boolean);
+  for (const token of tokens) {
+    if (token.includes("-")) {
+      const [minS, maxS] = token.split("-");
+      const min = parseNum(minS);
+      const max = parseNum(maxS);
+      if (min !== null && max !== null && valor >= Math.min(min, max) && valor <= Math.max(min, max)) {
+        return true;
+      }
+    } else {
+      const single = parseNum(token);
+      if (single !== null && valor === single) {
+        return true;
+      }
+    }
   }
+  return false;
+}
+
+/**
+ * Verifica se a faixa de uma reação única já cobre todo o dado (ex: "1-10" em 1d10 ou "*").
+ */
+function coversEntireDie(faixaStr = "", faces = 10) {
+  const raw = String(faixaStr || "").trim();
+  if (!raw || raw === "*") return true;
+  for (let v = 1; v <= faces; v++) {
+    if (!matchesReactionRange(v, raw, faces)) return false;
+  }
+  return true;
+}
+
+export class AehActor extends Actor {
 
   /** @override */
   prepareDerivedData() {
@@ -98,9 +146,6 @@ export class AehActor extends Actor {
     sys.inconsciente = sys.saude.value <= 0 && (!this.hasQualidade("destemido", "Destemido") || sys.vontade.value <= 0);
     sys.desmoralizado = sys.postura.value <= 0;
     sys.desmotivado = sys.vontade.value <= 0;
-
-    // Bônus de Iniciativa no Combat Tracker (Corpo)
-    sys.iniciativaBonus = corpoTotal;
   }
 
   _prepareAdversarioData() {
@@ -108,7 +153,6 @@ export class AehActor extends Actor {
     sys.derrotadoSaude = sys.saude.value <= 0;
     sys.derrotadoPostura = sys.postura.value <= 0;
     sys.derrotadoVontade = sys.vontade.value <= 0;
-    sys.iniciativaBonus = Math.max(0, Number(sys.perigo ?? 10) - 10);
   }
 
   _prepareDominioData() {
@@ -200,7 +244,6 @@ export class AehActor extends Actor {
     if (alimentosDia > 0) producao.unshift(`${alimentosDia} Alimento(s)/dia`);
     if (ervasDia > 0) producao.push(`${ervasDia} Erva(s)/dia`);
     sys.resumoProducao = producao.length ? producao.join(" • ") : "Sem produção configurada";
-    sys.iniciativaBonus = 0;
   }
 
   _prepareAnimalData() {
@@ -211,8 +254,6 @@ export class AehActor extends Actor {
     sys.derrotadoSaude = sys.saude.value <= 0;
     sys.derrotadoPostura = sys.postura.value <= 0;
     sys.derrotadoVontade = sys.vontade.value <= 0;
-    const iniPorPorte = { pequeno: 3, medio: 2, grande: 2, gigante: 1 };
-    sys.iniciativaBonus = iniPorPorte[sys.porte] ?? 2;
   }
 
   /**
@@ -740,55 +781,133 @@ export class AehActor extends Actor {
   }
 
   /**
-   * Publica a Reação do Adversário no Chat (suporta tabela aleatória 1D10 e Teste de Loucura!).
+   * Publica a Reação do Adversário no Chat utilizando seus Itens de Reação (com rolagem do dado
+   * definido e correspondência por faixa/valores), ou fallback legado caso não haja itens.
    */
-  async dispararReacaoAdversario() {
+  async dispararReacaoAdversario({ reacaoId = null, atacante = null, ataqueSelvagem = false } = {}) {
     if (this.type !== "adversario") return;
     const sys = this.system;
 
-    let textoReacao = sys.ataqueReacao;
+    const reacoesItems = this.items.filter((i) => i.type === "reacao");
+
+    let nomeReacao = "Reação";
+    let faixaReacao = "";
+    let textoReacao = sys.ataqueReacao || "";
     let danoEfetivo = Number(sys.danoReacao || 0);
+    let exigeTeste = true;
+    let attrDefesa = "corpo";
     let periciaDefesa = sys.periciaDefesa || "Combate Corporal";
     let rollArr = [];
     let dadoBadge = "";
+    let nenhumaCorrespondencia = false;
 
-    const linhas = String(sys.reacoesTabela || "")
-      .split("\n")
-      .map((l) => l.trim())
-      .filter(Boolean);
+    if (reacoesItems.length > 0) {
+      let escolhida = reacaoId ? reacoesItems.find((i) => i.id === reacaoId) : null;
 
-    if (linhas.length > 0) {
-      const r = new RollCls("1d10");
-      await r.evaluate();
-      rollArr = [r];
-      const d10 = r.total;
-      dadoBadge = `<span class="aeh-badge">1D10: ${d10 === 10 ? "0 (10)" : d10}</span>`;
-      for (const linha of linhas) {
-        const [faixa, desc, danoStr, perStr] = linha.split("|").map((s) => s?.trim() ?? "");
-        const [minS, maxS] = (faixa || "1-10").split("-");
-        const min = Number(minS) || 1;
-        const max = Number(maxS ?? minS) || 10;
-        if (d10 >= min && d10 <= max) {
-          textoReacao = desc || textoReacao;
-          danoEfetivo = Number(danoStr ?? danoEfetivo);
-          if (perStr) periciaDefesa = perStr;
-          break;
+      if (!escolhida) {
+        const dadoFormula = String(sys.dadoReacao || reacoesItems[0]?.system?.dado || "1d10").trim() || "1d10";
+        const faces = getDieFaces(dadoFormula);
+        const precisaRolar = reacoesItems.length > 1 || !coversEntireDie(reacoesItems[0]?.system?.faixa, faces);
+
+        if (precisaRolar) {
+          const r = new RollCls(dadoFormula);
+          await r.evaluate();
+          rollArr = [r];
+          const val = r.total;
+          const valLabel = faces === 10 && val === 10 ? "0 (10)" : String(val);
+          dadoBadge = `<span class="aeh-badge">${foundry.utils.escapeHTML(dadoFormula.toUpperCase())}: ${valLabel}</span>`;
+          escolhida = reacoesItems.find((i) => matchesReactionRange(val, i.system.faixa, faces)) ?? null;
+          if (!escolhida) {
+            nenhumaCorrespondencia = true;
+            nomeReacao = "Nenhuma Reação Correspondente";
+            textoReacao = `O resultado <strong>${valLabel}</strong> em <strong>${foundry.utils.escapeHTML(dadoFormula)}</strong> não correspondeu a nenhuma faixa de reação configurada.`;
+            danoEfetivo = 0;
+            exigeTeste = false;
+          }
+        } else {
+          escolhida = reacoesItems[0];
+        }
+      }
+
+      if (escolhida) {
+        nomeReacao = escolhida.name;
+        faixaReacao = escolhida.system.faixa || "";
+        textoReacao = escolhida.system.descricao || escolhida.name;
+        danoEfetivo = Number(escolhida.system.dano || 0);
+        exigeTeste = Boolean(escolhida.system.exigeTeste);
+        attrDefesa = escolhida.system.atributoDefesa || "corpo";
+        periciaDefesa = escolhida.system.periciaDefesa ?? "";
+      }
+    } else {
+      // Fallback para fichas antigas (sem Itens de Reação)
+      const linhas = String(sys.reacoesTabela || "")
+        .split("\n")
+        .map((l) => l.trim())
+        .filter(Boolean);
+
+      if (linhas.length > 0) {
+        const dadoFormula = String(sys.dadoReacao || "1d10").trim() || "1d10";
+        const faces = getDieFaces(dadoFormula);
+        const r = new RollCls(dadoFormula);
+        await r.evaluate();
+        rollArr = [r];
+        const dVal = r.total;
+        dadoBadge = `<span class="aeh-badge">${foundry.utils.escapeHTML(dadoFormula.toUpperCase())}: ${faces === 10 && dVal === 10 ? "0 (10)" : dVal}</span>`;
+        for (const linha of linhas) {
+          const [faixa, desc, danoStr, perStr] = linha.split("|").map((s) => s?.trim() ?? "");
+          if (matchesReactionRange(dVal, faixa, faces)) {
+            faixaReacao = faixa;
+            textoReacao = desc || textoReacao;
+            danoEfetivo = Number(danoStr ?? danoEfetivo);
+            if (perStr === "Nenhum") {
+              exigeTeste = false;
+              periciaDefesa = "";
+            } else if (perStr === "Corpo") {
+              attrDefesa = "corpo";
+              periciaDefesa = "";
+            } else if (perStr) {
+              periciaDefesa = perStr;
+              attrDefesa = perStr === "Sobrevivência" ? "mente" : "corpo";
+            }
+            break;
+          }
+        }
+      } else {
+        attrDefesa = periciaDefesa === "Sobrevivência" ? "mente" : "corpo";
+        if (periciaDefesa === "Nenhum") {
+          exigeTeste = false;
+          periciaDefesa = "";
         }
       }
     }
 
-    const attrDefesa = periciaDefesa === "Sobrevivência" ? "mente" : "corpo";
+    const attrLabel = AEH.ATRIBUTOS[attrDefesa]?.label || "Corpo";
+    const testeLabel = periciaDefesa ? `${attrLabel} (${periciaDefesa})` : attrLabel;
+    const atacanteUuidAttr = atacante?.uuid ? ` data-atacante-uuid="${foundry.utils.escapeHTML(atacante.uuid)}"` : "";
+
     const loucuraBtn = sys.loucura > 0
-      ? `<button type="button" class="aeh-chat-btn" data-action="testarLoucuraAdversario" data-perigo="${sys.perigo}" data-loucura="${sys.loucura}" data-nome="${foundry.utils.escapeHTML(this.name)}" title="Mente (Sobrevivência) vs Perigo ${sys.perigo} — +${sys.loucura} Loucura se falhar">
+      ? `<button type="button" class="aeh-chat-btn" data-action="testarLoucuraAdversario" data-perigo="${sys.perigo}" data-loucura="${sys.loucura}" data-nome="${foundry.utils.escapeHTML(this.name)}"${atacanteUuidAttr} title="Mente (Sobrevivência) vs Perigo ${sys.perigo} — +${sys.loucura} Loucura se falhar">
           <i class="fas fa-eye"></i> Testar Loucura
         </button>`
       : "";
 
-    const defesaBtn = periciaDefesa !== "Nenhum"
-      ? `<button type="button" class="aeh-chat-btn" data-action="defenderReacao" data-perigo="${sys.perigo}" data-dano="${danoEfetivo}" data-atributo="${attrDefesa}" data-pericia="${foundry.utils.escapeHTML(periciaDefesa)}" data-nome="${foundry.utils.escapeHTML(this.name)}" title="${foundry.utils.escapeHTML(periciaDefesa)} vs Perigo ${sys.perigo}">
-          <i class="fas fa-shield-alt"></i> Rolar Defesa
-        </button>`
-      : "";
+    let defesaBtn = "";
+    let avisoSelvagemHtml = "";
+
+    if (exigeTeste && !nenhumaCorrespondencia) {
+      if (ataqueSelvagem) {
+        avisoSelvagemHtml = `<div class="aeh-card-notes"><small>• <strong>Ataque Selvagem:</strong> ${foundry.utils.escapeHTML(atacante?.name || "O atacante")} abdicou da Defesa neste turno (aplica apenas RD da armadura).</small></div>`;
+        if (danoEfetivo > 0) {
+          defesaBtn = `<button type="button" class="aeh-chat-btn aeh-chat-btn-danger" data-action="sofrerDanoSelvagem" data-dano="${danoEfetivo}" data-nome="${foundry.utils.escapeHTML(this.name)} (${foundry.utils.escapeHTML(nomeReacao)})"${atacanteUuidAttr} title="Aplica ${danoEfetivo} de dano descontando apenas a RD da armadura">
+            <i class="fas fa-heart-broken"></i> Sofrer ${danoEfetivo} Dano (Sem Defesa — só RD)
+          </button>`;
+        }
+      } else {
+        defesaBtn = `<button type="button" class="aeh-chat-btn aeh-chat-btn-primary" data-action="defenderReacao" data-perigo="${sys.perigo}" data-dano="${danoEfetivo}" data-atributo="${attrDefesa}" data-pericia="${foundry.utils.escapeHTML(periciaDefesa)}" data-nome="${foundry.utils.escapeHTML(this.name)} — ${foundry.utils.escapeHTML(nomeReacao)}"${atacanteUuidAttr} title="Rolar ${foundry.utils.escapeHTML(testeLabel)} vs Perigo ${sys.perigo}">
+          <i class="fas fa-shield-alt"></i> Rolar Defesa: ${foundry.utils.escapeHTML(testeLabel)}
+        </button>`;
+      }
+    }
 
     const html = `
       <div class="aeh-chat-card aeh-adversario-card" data-adversario-id="${this.id}" data-adversario-uuid="${this.uuid}">
@@ -806,16 +925,16 @@ export class AehActor extends Actor {
           <span><strong>VONTADE:</strong> ${sys.vontade.value}/${sys.vontade.max}</span>
         </div>
         <div class="aeh-card-effect">
-          <strong>Reação:</strong> ${textoReacao}
-          ${danoEfetivo > 0 ? `<br/><strong>Dano da Reação:</strong> ${danoEfetivo} pontos à Saúde.` : ""}
+          <strong>Reação — ${foundry.utils.escapeHTML(nomeReacao)}${faixaReacao ? ` [${foundry.utils.escapeHTML(faixaReacao)}]` : ""}:</strong> ${textoReacao}
+          ${danoEfetivo > 0 ? `<br/><strong>Dano da Reação:</strong> ${danoEfetivo} ponto(s) à Saúde.` : ""}
+          ${exigeTeste && !nenhumaCorrespondencia && !ataqueSelvagem ? `<br/><strong>Teste para Evitar:</strong> ${foundry.utils.escapeHTML(testeLabel)} vs Perigo ${sys.perigo}.` : ""}
+          ${!exigeTeste && !nenhumaCorrespondencia ? `<br/><em>Efeito imediato — não exige teste de defesa.</em>` : ""}
           ${sys.armadura > 0 ? `<br/><strong>Armadura Natural:</strong> reduz ${sys.armadura} de dano.` : ""}
           ${sys.fraqueza ? `<br/><strong>Fraqueza:</strong> ${foundry.utils.escapeHTML(sys.fraqueza)}` : ""}
         </div>
+        ${avisoSelvagemHtml}
         ${sys.habilidades ? `<div class="aeh-card-notes"><strong>Habilidades:</strong> ${sys.habilidades}</div>` : ""}
-        <footer class="aeh-card-actions">
-          ${defesaBtn}
-          ${loucuraBtn}
-        </footer>
+        ${(defesaBtn || loucuraBtn) ? `<footer class="aeh-card-actions">${defesaBtn}${loucuraBtn}</footer>` : ""}
       </div>
     `;
 

@@ -12,7 +12,8 @@ const ITEM_TYPE_LABELS = {
   equipamento: "Pertence / Equipamento",
   artefato: "Artefato / Alquimia",
   armadilha: "Armadilha",
-  meta: "Meta / Campanha"
+  meta: "Meta / Campanha",
+  reacao: "Reação de Adversário"
 };
 
 export class AehItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
@@ -42,6 +43,7 @@ export class AehItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       system: this.document.system,
       typeLabel: ITEM_TYPE_LABELS[this.document.type] || this.document.type,
       atributos: AEH.ATRIBUTOS,
+      pericias: AEH.PERICIAS,
       efeitosArmadilha: AEH.EFEITOS_ARMADILHA,
       portesAnimal: AEH.PORTES_ANIMAL
     };

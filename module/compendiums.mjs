@@ -14,7 +14,7 @@ async function populatePackIfEmpty(packId, docClass, docsData, label) {
 }
 
 /**
- * Popula automaticamente os 7 compêndios do sistema Aventuras na Era Hiboriana
+ * Popula automaticamente os 10 compêndios do sistema Aventuras na Era Hiboriana
  * na primeira inicialização como GM caso estejam vazios.
  */
 export async function ensureSystemCompendiumsPopulated() {
@@ -217,11 +217,26 @@ export async function ensureSystemCompendiumsPopulated() {
           armadura: adv.armadura ?? 0,
           fraqueza: adv.fraqueza || "",
           danoReacao: adv.danoReacao ?? 4,
+          dadoReacao: adv.dadoReacao || "1d10",
           ataqueReacao: adv.ataqueReacao || "",
           reacoesTabela: adv.reacoesTabela || "",
           habilidades: adv.habilidades || "",
           descricao: adv.descricao || ""
-        }
+        },
+        items: (adv.reacoes ?? []).map((r) => ({
+          name: r.nome,
+          type: "reacao",
+          img: r.dano > 0 ? "icons/svg/sword.svg" : "icons/svg/lightning.svg",
+          system: {
+            dado: r.dado || "1d10",
+            faixa: r.faixa || "1-10",
+            dano: r.dano ?? 0,
+            exigeTeste: r.exigeTeste !== false,
+            atributoDefesa: r.atributoDefesa || "corpo",
+            periciaDefesa: r.periciaDefesa ?? "Combate Corporal",
+            descricao: r.descricao || ""
+          }
+        }))
       })),
       "Adversários"
     );

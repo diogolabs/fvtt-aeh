@@ -236,6 +236,55 @@
       </div>
     {{/if}}
 
+    {{#if (eq item.type 'reacao')}}
+      <div class="aeh-panel">
+        <p class="aeh-hint">
+          Arraste este item para a ficha de qualquer <strong>Adversário</strong>. Em <strong>Faixa / Valores</strong>, use faixas ou números separados por vírgula (ex.: <code>1-6</code>, <code>7-10</code>, <code>10</code>, <code>1, 3, 5</code> ou <code>1-3, 8-10</code>).
+        </p>
+        <div class="aeh-grid-3">
+          <div class="aeh-form-group">
+            <label>Dado da Reação</label>
+            <input type="text" name="system.dado" value="{{system.dado}}" placeholder="1d10" />
+          </div>
+          <div class="aeh-form-group">
+            <label>Faixa / Valores</label>
+            <input type="text" name="system.faixa" value="{{system.faixa}}" placeholder="Ex: 1-6 ou 7, 9-10" />
+          </div>
+          <div class="aeh-form-group">
+            <label>Dano à Saúde</label>
+            <input type="number" name="system.dano" value="{{system.dano}}" min="0" />
+          </div>
+        </div>
+
+        <label class="aeh-checkbox" style="margin-top:8px;">
+          <input type="checkbox" name="system.exigeTeste" {{#if system.exigeTeste}}checked{{/if}} />
+          <span><strong>Exige teste do jogador</strong> para evitar as consequências</span>
+        </label>
+
+        {{#if system.exigeTeste}}
+          <div class="aeh-grid-2" style="margin-top:8px;">
+            <div class="aeh-form-group">
+              <label>Atributo de Defesa</label>
+              <select name="system.atributoDefesa">
+                {{#each atributos}}
+                  <option value="{{@key}}" {{#if (eq ../system.atributoDefesa @key)}}selected{{/if}}>{{this.label}}</option>
+                {{/each}}
+              </select>
+            </div>
+            <div class="aeh-form-group">
+              <label>Perícia de Defesa (opcional)</label>
+              <select name="system.periciaDefesa">
+                <option value="" {{#if (eq system.periciaDefesa '')}}selected{{/if}}>— Apenas Atributo (sem perícia) —</option>
+                {{#each pericias}}
+                  <option value="{{this.label}}" {{#if (eq ../system.periciaDefesa this.label)}}selected{{/if}}>{{this.label}}</option>
+                {{/each}}
+              </select>
+            </div>
+          </div>
+        {{/if}}
+      </div>
+    {{/if}}
+
     <div class="aeh-panel">
       <div class="aeh-form-group">
         <label>Descrição</label>

@@ -37,7 +37,8 @@
       "equipamento": "Equipamento / Pertence",
       "artefato": "Artefato / Alquimia",
       "armadilha": "Armadilha",
-      "meta": "Meta / Campanha"
+      "meta": "Meta / Campanha",
+      "reacao": "Reação (Adversário)"
     }
   }
 }
